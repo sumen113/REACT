@@ -197,7 +197,7 @@ const App = () => {
       />
       <div className="Name-Wrapper">
         <DecryptedText
-          text="James T ur so tuff"
+          text="sumensite is back??"
           speed={75}
           maxIterations={10}
           animateOn="both"
