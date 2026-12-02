@@ -146,6 +146,12 @@ const Frame = () => {
 
       if (!hash) return;
 
+      // Games hosted on this site load directly, without the proxy
+      if (hash.startsWith("/play/")) {
+        setSrc(hash);
+        return;
+      }
+
       // Normalize input like "wikipedia.com"
       if (!/^https?:\/\//i.test(hash)) {
         hash = `https://${hash}`;
