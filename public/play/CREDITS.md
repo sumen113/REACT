@@ -41,3 +41,13 @@ few file paths were changed so the games run from this folder.
 | Underrun | `underrun` | https://github.com/phoboslab/underrun | `f933e29152` | MIT |
 | Q1K3 | `q1k3` | https://github.com/phoboslab/q1k3 | `8ee934856c` | MIT |
 | Astray | `astray` | https://github.com/wwwtyro/Astray | `d3c4f61f2c` | Unlicense (public domain) |
+
+## Linked games (not stored in this repository)
+
+The popular games on the Games page that open through `/play/gn/index.html` are not
+copied into this repository. That page fetches each game's HTML from
+`https://cdn.jsdelivr.net/gh/gn-math/html@main/` when someone plays it, and the game
+then loads its own files from the hosts named inside that page. The cover images
+come from https://github.com/gn-math/covers. The game list is gn-math's
+`zones.json` (https://github.com/gn-math/assets). The games belong to their
+respective developers and publishers.
