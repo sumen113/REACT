@@ -138,7 +138,7 @@ const Frame = () => {
     return () => window.removeEventListener("load", handleLoad);
   }, []);
 
-  const PROXY_BASE = "https://ashamed-lucilia-ffsdsefe-ef618c65.koyeb.app/#";
+  const PROXY_BASE = "https://base-sum.onrender.com/#";
 
   useEffect(() => {
     const updateSrcFromHash = () => {
