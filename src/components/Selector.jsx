@@ -6,7 +6,9 @@ const STAR_SVG =
 const Select = ({ select, onStarClick }) => {
   const normalizeLink = (link) => {
     if (!link) return "#";
-    return link.startsWith("http") ? `/frame#${link}` : link;
+    return link.startsWith("http") || link.startsWith("/play/")
+      ? `/frame#${link}`
+      : link;
   };
 
   return (
