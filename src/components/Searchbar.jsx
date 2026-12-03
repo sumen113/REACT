@@ -8,17 +8,29 @@ const SearchBar = ({ active, setIframeSrc }) => {
   const getValidUrl = (input) => {
     if (!input) return null;
 
-    let url = input.trim();
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    const text = input.trim();
+    if (!text) return null;
 
-    try {
-      const parsed = new URL(url);
-      if (!parsed.hostname.includes(".")) throw new Error();
-      const clean = url.replace(/^https?:\/\//i, "");
-      return `${PROXY_BASE}${clean}`;
-    } catch {
-      return null;
+    // Looks like a web address (has a dot, no spaces) -> open it directly
+    const looksLikeUrl =
+      /^https?:\/\//i.test(text) || (!/\s/.test(text) && text.includes("."));
+
+    if (looksLikeUrl) {
+      let url = /^https?:\/\//i.test(text) ? text : "https://" + text;
+      try {
+        const parsed = new URL(url);
+        if (!parsed.hostname.includes(".")) throw new Error();
+        // https links go without the protocol, plain http keeps it
+        const clean =
+          parsed.protocol === "http:" ? url : url.replace(/^https:\/\//i, "");
+        return `${PROXY_BASE}${clean}`;
+      } catch {
+        return null;
+      }
     }
+
+    // Anything else is a search
+    return `${PROXY_BASE}duckduckgo.com/?q=${encodeURIComponent(text)}`;
   };
 
   const handleKeyDown = (e) => {

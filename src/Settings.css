@@ -1,0 +1,286 @@
+.settings-scroll {
+  position: fixed;
+  inset: 0;
+  top: 5.5rem;
+  overflow-y: auto;
+  padding: 1rem 1rem 3rem;
+  z-index: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--light) transparent;
+}
+
+.settings-header {
+  text-align: center;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.settings-header h1 {
+  margin: 0;
+  font-family: "Momo Trust Display", sans-serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.settings-header p {
+  margin: 0.4rem 0 0;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.shiny-text {
+  display: inline-block;
+  color: var(--text);
+  background: linear-gradient(
+    110deg,
+    var(--text) 40%,
+    #ffffff 50%,
+    var(--text) 60%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shiny-sweep 4s linear infinite;
+}
+
+@keyframes shiny-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.settings-grid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 1.25rem;
+}
+
+.settings-card.wide {
+  grid-column: 1 / -1;
+}
+
+/* ReactBits-style spotlight card */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  background-color: var(--dark);
+  border: 1px solid var(--lightransparent);
+  color: var(--text);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 0%),
+    var(--spotlight),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+}
+
+.settings-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-family: "Momo Trust Display", sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.card-hint {
+  margin: -0.6rem 0 1rem;
+  opacity: 0.7;
+  font-size: 0.95rem;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-title-row h2 {
+  margin: 0;
+}
+
+.pill-btn {
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background-color: var(--text);
+  color: var(--dark);
+  font-weight: 700;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.pill-btn:hover {
+  transform: scale(1.06);
+  filter: brightness(1.1);
+}
+
+.pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* Theme swatches */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 0.25rem 0.6rem;
+  border: none;
+  border-radius: 1rem;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.swatch:hover {
+  transform: translateY(-3px);
+  background-color: var(--lightransparent);
+}
+
+.swatch-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  border: 2px solid var(--text);
+  background-color: var(--lightransparent);
+}
+
+.swatch-dot {
+  position: relative;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+
+.swatch-name {
+  position: relative;
+  text-transform: capitalize;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Tab disguise rows */
+.cloak-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cloak-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 0.9rem;
+  background-color: var(--lightransparent);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cloak-row:hover {
+  transform: translateX(4px);
+}
+
+.cloak-row.selected {
+  border-color: var(--text);
+}
+
+.cloak-name {
+  flex: 1;
+}
+
+/* Loading animation tiles */
+.spinner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.75rem;
+}
+
+.spinner-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  background-color: var(--lightransparent);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.spinner-tile:hover {
+  transform: translateY(-3px);
+}
+
+.spinner-tile.selected {
+  border-color: var(--text);
+}
+
+.settings-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  translate: -50% 0;
+  z-index: 20;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  background-color: var(--text);
+  color: var(--dark);
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.settings-scroll button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .swatch-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

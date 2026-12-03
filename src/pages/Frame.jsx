@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Dock from "../components/Dock";
 import LoadingScreen from "../components/Loading";
 
@@ -127,16 +127,21 @@ const Frame = () => {
   const [loading, setLoading] = useState(true);
   const [src, setSrc] = useState("/error");
 
+  // The loading screen goes away when the frame has loaded (after a short
+  // minimum), or after 12 seconds at the latest.
+  const frameStart = useRef(Date.now());
+  const loadTimer = useRef(null);
+
   useEffect(() => {
-    const handleLoad = () => {
-      setTimeout(() => setLoading(false), 8000);
-    };
-
-    if (document.readyState === "complete") handleLoad();
-    else window.addEventListener("load", handleLoad);
-
-    return () => window.removeEventListener("load", handleLoad);
+    loadTimer.current = setTimeout(() => setLoading(false), 12000);
+    return () => clearTimeout(loadTimer.current);
   }, []);
+
+  const handleFrameLoad = () => {
+    const wait = Math.max(0, 1200 - (Date.now() - frameStart.current));
+    clearTimeout(loadTimer.current);
+    loadTimer.current = setTimeout(() => setLoading(false), wait);
+  };
 
   const PROXY_BASE = "https://base-sum.onrender.com/#";
 
@@ -157,8 +162,10 @@ const Frame = () => {
         hash = `https://${hash}`;
       }
 
-      // Remove protocol for the proxy format if needed
-      const clean = hash.replace(/^https?:\/\//i, "");
+      // https links go without the protocol, plain http keeps it
+      const clean = /^http:\/\//i.test(hash)
+        ? hash
+        : hash.replace(/^https:\/\//i, "");
 
       // Build the proxied iframe URL
       const proxiedUrl = `${PROXY_BASE}${clean}`;
@@ -183,6 +190,7 @@ const Frame = () => {
       />
       <iframe
         src={src}
+        onLoad={handleFrameLoad}
         title="Fullscreen Iframe"
         className="fullscreen-iframe"
       />

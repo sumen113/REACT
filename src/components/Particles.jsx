@@ -6,7 +6,6 @@ import "../Index.css";
 const getCSSVariable = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-const defaultColors = [getCSSVariable("--text")];
 
 const hexToRgb = (hex) => {
   hex = hex.replace(/^#/, "");

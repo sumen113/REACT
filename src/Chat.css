@@ -21,7 +21,7 @@
 
 
 /* ===== HEADER ===== */
-header {
+.chat header {
   text-align: center;
   padding: clamp(12px, 3vh, 18px) 8px;
   font-size: clamp(1rem, 4vw, 1.4rem);
@@ -45,7 +45,7 @@ header {
 }
 
 /* ===== MESSAGES ===== */
-li {
+.chat li {
   list-style: none;
   margin-bottom: clamp(10px, 3vw, 16px);
   padding: clamp(10px, 3vw, 14px) clamp(12px, 4vw, 18px);
@@ -60,7 +60,7 @@ li {
   word-wrap: break-word;
 }
 
-li span {
+.chat li span {
   display: block;
   font-size: var(--font-small);
   font-style: italic;
