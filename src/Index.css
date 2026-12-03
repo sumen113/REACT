@@ -594,39 +594,7 @@ h2 {
   text-align: center;
 }
 
-.s-select {
-  padding: 6px 8px;
-  border-radius: 4px;
-  background-color: var(--light);
-  color: var(--text);
-  border: none;
-  cursor: pointer;
-  text-transform: capitalize;
-  transform: scale(2);
-}
 
-.s-select option {
-  background-color: var(--dark);
-  color: var(--text);
-  border: none;
-  border-radius: 4px;
-  text-transform: capitalize;
-}
 
-.loader-select {
-  position: fixed;
-  bottom: 50%;
-  left: 65%;
-}
 
-.theme-select {
-  position: fixed;
-  bottom: 50%;
-  left: 26%;
-}
 
-.cloak-select {
-  position: fixed;
-  bottom: 50%;
-  left: 43.5%;
-}

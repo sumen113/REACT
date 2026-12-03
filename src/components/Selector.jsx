@@ -13,12 +13,12 @@ const Select = ({ select, onStarClick }) => {
 
   return (
     <div className="wrapper-game">
-      {select.map((game, index) => {
+      {select.map((game) => {
         const isNewTab = game.newTab === true;
 
         return (
           <a
-            key={index}
+            key={game.name}
             href={isNewTab ? game.link : normalizeLink(game.link)}
             target={isNewTab ? "_blank" : undefined}
             rel={isNewTab ? "noopener noreferrer" : undefined}

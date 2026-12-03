@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, increment } from "firebase/firestore";
 import { db } from "./Firebase";
 import { getTodayResetUTC } from "./GetResetTime";
 
@@ -7,30 +7,36 @@ export default function useGlobalDailyCounter() {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     const run = async () => {
-      const ref = doc(db, "counters", "viewsToday");
-      const snap = await getDoc(ref);
+      try {
+        const ref = doc(db, "counters", "viewsToday");
+        const snap = await getDoc(ref);
 
-      const now = Date.now();
-      const lastReset = snap.data()?.lastReset || 0;
-      const resetTime = getTodayResetUTC();
+        const lastReset = snap.data()?.lastReset || 0;
+        const resetTime = getTodayResetUTC();
 
-      let newCount = snap.data()?.count || 0;
-      if (lastReset < resetTime) {
-        newCount = 0;
-        await updateDoc(ref, {
-          count: 0,
-          lastReset: resetTime,
-        });
+        let current = snap.data()?.count || 0;
+        if (lastReset < resetTime) {
+          current = 0;
+          await updateDoc(ref, { count: 0, lastReset: resetTime });
+        }
+
+        // increment() is atomic, so two visitors at once are both counted
+        await updateDoc(ref, { count: increment(1) });
+
+        if (!cancelled) setCount(current + 1);
+      } catch (err) {
+        // Offline or blocked: the counter just stays at 0
+        console.warn("View counter unavailable:", err?.message);
       }
-
-      newCount += 1;
-      await updateDoc(ref, { count: newCount });
-
-      setCount(newCount);
     };
 
     run();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return count;
