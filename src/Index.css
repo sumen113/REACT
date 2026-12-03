@@ -628,3 +628,132 @@ h2 {
 
 
 
+
+/* ===== Games search bar ===== */
+.games-search {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+}
+
+.games-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 44px 0 46px;
+  border-radius: 999px;
+  border: 2px solid var(--lightransparent);
+  background-color: var(--dark);
+  color: var(--text);
+  font-size: 1.05rem;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.games-search input::placeholder {
+  color: var(--text);
+  opacity: 0.55;
+}
+
+.games-search input:focus {
+  border-color: var(--text);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.games-search-icon {
+  position: absolute;
+  left: 18px;
+  color: var(--text);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.games-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--lightransparent);
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.games-search-clear:hover {
+  background-color: var(--light);
+}
+
+.games-search ~ .wrapper-game {
+  top: 132px;
+  padding-top: 0.6rem;
+}
+
+.games-empty {
+  position: fixed;
+  top: 132px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--text);
+  font-size: 1.2rem;
+}
+
+.games-empty a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ===== In-game bar: show again + toast ===== */
+.dock-reopen {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 64px;
+  height: 22px;
+  border: none;
+  border-radius: 12px 12px 0 0;
+  background-color: var(--dark);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0.35;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 0.2s ease,
+    height 0.2s ease;
+}
+
+.dock-reopen:hover,
+.dock-reopen:focus-visible {
+  opacity: 1;
+  height: 30px;
+}
+
+.frame-toast {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background-color: var(--text);
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: chat-grow 0.2s ease-out;
+}

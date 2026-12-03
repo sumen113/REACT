@@ -1,6 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Dock from "../components/Dock";
 import LoadingScreen from "../components/Loading";
+import { GAMES } from "../data/games";
+import { getStarred, toggleStarred } from "../utils/starred";
 
 const Frame = () => {
   const getCookie = (name) => {
@@ -85,6 +87,47 @@ const Frame = () => {
       element.msRequestFullscreen();
     }
   }
+  // ===== STAR =====
+  // Which game (from the Games page) is open? Matched by its link.
+  const [pageLink, setPageLink] = useState("");
+  const [isStarred, setIsStarred] = useState(false);
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
+
+  const sameLink = (a, b) => {
+    try {
+      return decodeURI(a) === decodeURI(b);
+    } catch {
+      return a === b;
+    }
+  };
+
+  const game = GAMES.find((g) => g.star && g.link && sameLink(g.link, pageLink));
+
+  useEffect(() => {
+    setIsStarred(game ? getStarred().includes(game.name) : false);
+  }, [game]);
+
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2200);
+  };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const handleStar = () => {
+    if (!game) {
+      showToast("Only games from the Games page can be starred");
+      return;
+    }
+    const nowStarred = toggleStarred(game.name);
+    setIsStarred(nowStarred);
+    showToast(nowStarred ? `Starred ${game.name}` : `Unstarred ${game.name}`);
+  };
+
+  // ===== HIDE / SHOW THE BAR =====
+  const [barHidden, setBarHidden] = useState(false);
+
   const dock = [
     {
       icon: (
@@ -105,12 +148,15 @@ const Frame = () => {
     {
       icon: (
         <i
-          className="fa-solid fa-star"
-          style={{ color: "#fff", fontSize: "200%" }}
+          className={isStarred ? "fa-solid fa-star" : "fa-regular fa-star"}
+          style={{
+            color: isStarred ? "#FFD43B" : "#fff",
+            fontSize: "200%",
+          }}
         ></i>
       ),
-      label: "Star",
-      onClick: () => alert("Star in progress"),
+      label: isStarred ? "Unstar" : "Star",
+      onClick: handleStar,
     },
     {
       icon: (
@@ -121,6 +167,16 @@ const Frame = () => {
       ),
       label: "Fullscreen",
       onClick: () => goFullscreen(),
+    },
+    {
+      icon: (
+        <i
+          className="fa-solid fa-chevron-down"
+          style={{ color: "#fff", fontSize: "200%" }}
+        ></i>
+      ),
+      label: "Hide bar",
+      onClick: () => setBarHidden(true),
     },
   ];
 
@@ -150,6 +206,7 @@ const Frame = () => {
       let hash = window.location.hash.replace("#", "").trim();
 
       if (!hash) return;
+      setPageLink(hash);
 
       // Games hosted on this site load directly, without the proxy
       if (hash.startsWith("/play/")) {
@@ -182,12 +239,26 @@ const Frame = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
-      <Dock
-        items={dock}
-        panelHeight={60}
-        baseItemSize={50}
-        magnification={70}
-      />
+      {!barHidden && (
+        <Dock
+          items={dock}
+          panelHeight={60}
+          baseItemSize={50}
+          magnification={70}
+        />
+      )}
+      {barHidden && (
+        <button
+          type="button"
+          className="dock-reopen"
+          onClick={() => setBarHidden(false)}
+          aria-label="Show bar"
+          title="Show bar"
+        >
+          <i className="fa-solid fa-chevron-up"></i>
+        </button>
+      )}
+      {toast && <div className="frame-toast">{toast}</div>}
       <iframe
         src={src}
         onLoad={handleFrameLoad}
