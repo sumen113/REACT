@@ -16,9 +16,13 @@ const App = () => {
 
   const [sactive, satActive] = useState(false);
   const chatRef = useRef(null);
+  const chatFrameRef = useRef(null);
+  const [chatFull, setChatFull] = useState(false);
 
   useEffect(() => {
     function handleClickOutside(e) {
+      // While the chat fills the screen, clicks on its edge shouldn't close it
+      if (chatFull) return;
       if (chatRef.current && !chatRef.current.contains(e.target)) {
         satActive(false);
       }
@@ -26,7 +30,31 @@ const App = () => {
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [chatFull]);
+
+  // The chat (an iframe) asks this page to make it full screen
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.origin !== window.location.origin) return;
+      if (e.source !== chatFrameRef.current?.contentWindow) return;
+      if (e.data?.type === "chat-expand") setChatFull(!!e.data.expanded);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape" && chatFull) {
+        setChatFull(false);
+        chatFrameRef.current?.contentWindow?.postMessage(
+          { type: "chat-collapse" },
+          window.location.origin
+        );
+      }
+    };
+    window.addEventListener("message", onMessage);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [chatFull]);
 
   const viewsToday = useGlobalDailyCounter();
 
@@ -231,10 +259,17 @@ const App = () => {
 
       <div
         ref={chatRef}
-        className={`chatb ${sactive ? "active" : ""}`}
-        onClick={() => satActive((prev) => !prev)}
+        className={`chatb ${sactive ? "active" : ""} ${chatFull ? "full" : ""}`}
+        onClick={() => {
+          if (!chatFull) satActive((prev) => !prev);
+        }}
       >
-        <iframe src="/chat" className="chatiframe" title="chat" />
+        <iframe
+          ref={chatFrameRef}
+          src="/chat"
+          className="chatiframe"
+          title="chat"
+        />
         <i className="fa-solid fa-message-dots chati"></i>
       </div>
 
