@@ -175,6 +175,84 @@ const Apps = () => {
       link: "https://www.nytimes.com/games/wordle/index.html",
       star: true,
     },
+    {
+      name: "Discord",
+      image: "/appicons/discord.png",
+      link: "https://discord.com/app",
+      star: true,
+    },
+    {
+      name: "Reddit",
+      image: "/appicons/reddit.png",
+      link: "https://www.reddit.com",
+      star: true,
+    },
+    {
+      name: "Pinterest",
+      image: "/appicons/pinterest.png",
+      link: "https://www.pinterest.com",
+      star: true,
+    },
+    {
+      name: "X (Twitter)",
+      image: "/appicons/x.png",
+      link: "https://x.com",
+      star: true,
+    },
+    {
+      name: "SoundCloud",
+      image: "/appicons/soundcloud.png",
+      link: "https://soundcloud.com",
+      star: true,
+    },
+    {
+      name: "DuckDuckGo",
+      image: "/appicons/duckduckgo.png",
+      link: "https://duckduckgo.com",
+      star: true,
+    },
+    {
+      name: "Wikipedia",
+      image: "/appicons/wikipedia.png",
+      link: "https://www.wikipedia.org",
+      star: true,
+    },
+    {
+      name: "Khan Academy",
+      image: "/appicons/khanacademy.png",
+      link: "https://www.khanacademy.org",
+      star: true,
+    },
+    {
+      name: "Quizlet",
+      image: "/appicons/quizlet.png",
+      link: "https://quizlet.com",
+      star: true,
+    },
+    {
+      name: "Duolingo",
+      image: "/appicons/duolingo.png",
+      link: "https://www.duolingo.com",
+      star: true,
+    },
+    {
+      name: "Canva",
+      image: "/appicons/canva.png",
+      link: "https://www.canva.com",
+      star: true,
+    },
+    {
+      name: "Photopea",
+      image: "/appicons/photopea.png",
+      link: "https://www.photopea.com",
+      star: true,
+    },
+    {
+      name: "GitHub",
+      image: "/appicons/github.png",
+      link: "https://github.com",
+      star: true,
+    },
   ];
 
   const starredFromCookie = (() => {
