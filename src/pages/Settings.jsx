@@ -1,5 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
 import SpinnerPreview from "../components/SpinnerPreview";
 import { TOUR_EVENT } from "../components/Onboarding";
@@ -95,19 +99,53 @@ const Settings = () => {
 
   const activeTheme = THEMES.find((t) => t.id === theme) ?? THEMES[0];
 
+  const bodyRef = useRef(null);
+  useGSAP(
+    () => {
+      if (loading || !motionOk()) return;
+      gsap.from(".settings-col > *", {
+        y: 28,
+        autoAlpha: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "opacity,visibility,transform",
+      });
+    },
+    { scope: bodyRef, dependencies: [loading] }
+  );
+
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
+      <Particles
+        key={theme}
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
+        disableRotation={false}
+      />
       <Navbar />
 
-      <main className="page-body">
+      <main className="page-body" ref={bodyRef}>
         <div className="settings-col">
-          <h1 className="page-title">Settings</h1>
-          <p className="page-note">saved on this device</p>
+          <div className="page-head">
+            <h1 className="page-title">
+              <i className="fa-solid fa-gear"></i> Settings
+            </h1>
+            <span className="chip glass">
+              <i className="fa-solid fa-floppy-disk"></i> Saved on this device
+            </span>
+          </div>
 
-          <section className="set-block">
-            <h2>Board colour</h2>
-            <div className="theme-grid" role="radiogroup" aria-label="Board colour">
+          <section className="set-block glass">
+            <h2>
+              <i className="fa-solid fa-palette"></i> Theme
+            </h2>
+            <div className="theme-grid" role="radiogroup" aria-label="Theme">
               {THEMES.map((t) => (
                 <button
                   key={t.id}
@@ -119,9 +157,8 @@ const Settings = () => {
                 >
                   <span
                     className="theme-chip"
-                    style={{ background: t.bg, color: t.ink, borderColor: t.ink }}
+                    style={{ background: `linear-gradient(135deg, ${t.dark}, ${t.light})` }}
                   >
-                    Aa
                     <i style={{ background: t.text }} />
                   </span>
                   <span className="theme-name">{t.label}</span>
@@ -130,8 +167,10 @@ const Settings = () => {
             </div>
           </section>
 
-          <section className="set-block">
-            <h2>Tab disguise</h2>
+          <section className="set-block glass">
+            <h2>
+              <i className="fa-solid fa-mask"></i> Tab disguise
+            </h2>
             <p className="set-hint">What the browser tab says and shows.</p>
             <div className="cloak-list" role="radiogroup" aria-label="Tab disguise">
               {CLOAKS.map((c) => (
@@ -145,19 +184,16 @@ const Settings = () => {
                 >
                   <img src={c.favicon} alt="" width="20" height="20" />
                   <span className="cloak-name">{c.name}</span>
-                  {cloak === c.id && <i className="fa-solid fa-check"></i>}
+                  <i className="fa-solid fa-circle-check"></i>
                 </button>
               ))}
             </div>
           </section>
 
-          <section className="set-block">
-            <div className="set-row">
-              <h2>Loading animation</h2>
-              <button type="button" className="btn small" onClick={previewLoader}>
-                Preview
-              </button>
-            </div>
+          <section className="set-block glass">
+            <h2>
+              <i className="fa-solid fa-spinner"></i> Loading animation
+            </h2>
             <div className="spinner-grid" role="radiogroup" aria-label="Loading animation">
               {SPINNERS.map((s) => (
                 <button
@@ -173,25 +209,32 @@ const Settings = () => {
                 </button>
               ))}
             </div>
+            <button type="button" className="btn small" onClick={previewLoader}>
+              <i className="fa-solid fa-play"></i> Preview
+            </button>
           </section>
 
-          <section className="set-block">
-            <div className="set-row">
-              <h2>Tour</h2>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
-              >
-                Replay tour
-              </button>
-            </div>
+          <section className="set-block glass">
+            <h2>
+              <i className="fa-solid fa-circle-play"></i> Tour
+            </h2>
             <p className="set-hint">The walkthrough you saw on your first visit.</p>
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+            >
+              <i className="fa-solid fa-rotate-right"></i> Replay tour
+            </button>
           </section>
         </div>
       </main>
 
-      {toast && <div className="settings-toast">{toast}</div>}
+      {toast && (
+        <div className="settings-toast">
+          <i className="fa-solid fa-circle-check"></i> {toast}
+        </div>
+      )}
     </div>
   );
 };

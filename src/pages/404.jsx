@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect } from "react";
+import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
 
@@ -87,6 +88,15 @@ const Error = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
+      <Particles
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
+        disableRotation={false}
+      />
       <Navbar />
       <main className="lost">
         <h1>404</h1>
@@ -95,7 +105,8 @@ const Error = () => {
           link has a typo.
         </p>
         <a className="btn" href="/">
-          Back to the front page
+          <i className="fa-solid fa-house"></i>
+          Back home
         </a>
       </main>
     </div>

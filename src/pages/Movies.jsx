@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect } from "react";
+import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
 
@@ -88,6 +89,15 @@ const Movies = () => {
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
 
+      <Particles
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
+        disableRotation={false}
+      />
       <Navbar />
       <iframe
         src={

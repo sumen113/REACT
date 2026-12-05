@@ -1,5 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
+import { usePageEntrance } from "../utils/motion";
 import Navbar from "../components/Navbar";
 import Select from "../components/Selector";
 import PageHead from "../components/PageHead";
@@ -134,6 +136,8 @@ const Games = () => {
 
   const total = games.filter((g) => !g.pinned).length;
   const [loading, setLoading] = useState(true);
+  const bodyRef = useRef(null);
+  usePageEntrance(bodyRef, !loading, q);
   useEffect(() => {
     const handleLoad = () => {
       setTimeout(() => setLoading(false), 1000);
@@ -148,14 +152,25 @@ const Games = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
+      <Particles
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
+        disableRotation={false}
+      />
       <Navbar />
 
-      <main className="page-body">
+      <main className="page-body" ref={bodyRef}>
         <PageHead
           title="Games"
+          icon="fa-solid fa-gamepad-modern"
           note={q ? `${visibleGames.filter((g) => !g.pinned).length} of ${total}` : `${total} games`}
         >
-          <div className="page-search">
+          <div className="search-pill glass" data-tour="games-search">
+            <i className="fa-solid fa-magnifying-glass"></i>
             <input
               ref={searchRef}
               type="text"
@@ -167,7 +182,7 @@ const Games = () => {
                   e.currentTarget.blur();
                 }
               }}
-              placeholder="Search games  ( / )"
+              placeholder="Search games   ( / )"
               aria-label="Search games"
               autoComplete="off"
               spellCheck="false"
@@ -175,7 +190,7 @@ const Games = () => {
             {query && (
               <button
                 type="button"
-                className="page-search-clear"
+                className="clear"
                 onClick={() => {
                   setQuery("");
                   searchRef.current?.focus();
