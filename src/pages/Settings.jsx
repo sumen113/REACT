@@ -6,75 +6,10 @@ import Navbar from "../components/Navbar";
 import SpotlightCard from "../components/SpotlightCard";
 import ShinyText from "../components/ShinyText";
 import SpinnerPreview from "../components/SpinnerPreview";
+import { TOUR_EVENT } from "../components/Onboarding";
 import "../Settings.css";
-
-const setCookie = (name, value, days = 365) => {
-  const expires = new Date(Date.now() + days * 864e5).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(
-    value
-  )}; expires=${expires}; path=/; SameSite=Lax`;
-};
-
-const getCookie = (name) => {
-  return document.cookie
-    .split("; ")
-    .find((row) => row.startsWith(name + "="))
-    ?.split("=")[1];
-};
-
-// Colours match the [data-theme] blocks in Index.css (used for the swatches).
-const THEMES = [
-  { id: "green", dark: "#1a3b12", light: "#256417", text: "#32961b" },
-  { id: "blue", dark: "#0f1c3f", light: "#1b3fa3", text: "#4d7cff" },
-  { id: "purple", dark: "#2a0f3d", light: "#5e1fa3", text: "#b36bff" },
-  { id: "red", dark: "#3d0f0f", light: "#8f1f1f", text: "#ff5c5c" },
-  { id: "pink", dark: "#4b1437", light: "#a83677", text: "#ff5ccf" },
-  { id: "cyan", dark: "#0a2a2f", light: "#1f8fa3", text: "#5cf1ff" },
-  { id: "gray", dark: "#121212", light: "#2a2a2a", text: "#cfcfcf" },
-  { id: "neon", dark: "#070012", light: "#ff007f", text: "#00f7ff" },
-];
-
-const SPINNERS = [
-  "Audio",
-  "Bars",
-  "DNA",
-  "FidgetSpinner",
-  "Grid",
-  "Hourglass",
-  "MutatingDots",
-  "ProgressBar",
-  "Puff",
-  "Radio",
-  "ThreeDots",
-  "Triangle",
-  "Vortex",
-];
-
-const CLOAKS = [
-  {
-    id: "classroom",
-    name: "Home - Classroom",
-    favicon: "https://ssl.gstatic.com/classroom/favicon.png",
-  },
-  {
-    id: "docs",
-    name: "Google Docs",
-    favicon:
-      "https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico",
-  },
-  {
-    id: "canva",
-    name: "Home - Canva",
-    favicon:
-      "https://static.canva.com/domain-assets/canva/static/images/favicon-1.ico",
-  },
-  {
-    id: "google",
-    name: "Google",
-    favicon:
-      "https://www.gstatic.com/images/branding/searchlogo/ico/favicon.ico",
-  },
-];
+import { setCookie, getCookie } from "../utils/prefs";
+import { THEMES, SPINNERS, CLOAKS } from "../data/settings";
 
 const navIcon = (cls) => (
   <i className={cls} style={{ color: "#fff", fontSize: "200%" }}></i>
@@ -272,6 +207,24 @@ const Settings = () => {
                 </button>
               ))}
             </div>
+          </SpotlightCard>
+
+          <SpotlightCard className="settings-card wide" spotlightColor={`${activeTheme.text}33`}>
+            <div className="card-title-row">
+              <h2>
+                <i className="fa-solid fa-circle-play"></i> Tutorial
+              </h2>
+              <button
+                type="button"
+                className="pill-btn"
+                onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+              >
+                Replay tour
+              </button>
+            </div>
+            <p className="card-hint" style={{ margin: 0 }}>
+              A quick walk through everything on SumenSite.
+            </p>
           </SpotlightCard>
 
           <SpotlightCard

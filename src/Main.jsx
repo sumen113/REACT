@@ -9,11 +9,13 @@ import Settings from "./pages/Settings.jsx";
 import Frame from "./pages/Frame.jsx";
 import Error from "./pages/404.jsx";
 import Chat from "./pages/Chat.jsx";
+import TourGate from "./components/Onboarding.jsx";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
   <BrowserRouter>
+    <TourGate />
     <Routes>
       <Route path="/" element={<App />} />
       <Route path="/games" element={<Games />} />
