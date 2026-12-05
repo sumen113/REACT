@@ -1,5 +1,9 @@
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import Navbar from "../components/Navbar";
+import { GAMES } from "../data/games";
+import { getStarred } from "../utils/starred";
+import { TOUR_EVENT } from "../components/Onboarding";
+import { THEMES } from "../data/settings";
 import SearchBar from "../components/Searchbar";
 import CountUp from "../components/Counter";
 import LoadingScreen from "../components/Loading";
@@ -7,6 +11,9 @@ import DecryptedText from "../components/DecryptedText";
 import Particles from "../components/Particles";
 
 import useGlobalDailyCounter from "../components/UseGlobalDailyCounter";
+
+const gameLink = (link) =>
+  link.startsWith("http") || link.startsWith("/play/") ? `/frame#${link}` : link;
 
 const App = () => {
   const [iframeSrc, setIframeSrc] = useState(null);
@@ -146,38 +153,6 @@ const App = () => {
     };
   }, [iframeSrc]);
 
-  const nav = [
-    {
-      icon: (
-        <i
-          className="fa-solid fa-gamepad-modern"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Games",
-      onClick: () => (window.location.href = "games"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-grid-2"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Apps",
-      onClick: () => (window.location.href = "apps"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-popcorn"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Movies",
-      onClick: () => (window.location.href = "movies"),
-    },
-  ];
 
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -191,71 +166,79 @@ const App = () => {
     return () => window.removeEventListener("load", handleLoad);
   }, []);
 
-  const [active, setActive] = useState(false);
+  const starredGames = (() => {
+    const names = getStarred();
+    return GAMES.filter((g) => !g.pinned && names.includes(g.name)).slice(0, 8);
+  })();
 
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
       <Particles
-        particleCount={200}
-        particleSpread={5}
-        speed={0.1}
-        particleBaseSize={100}
-        moveParticlesOnHover={true}
-        alphaParticles={false}
+        particleCount={70}
+        particleSpread={6}
+        speed={0.05}
+        particleBaseSize={70}
+        moveParticlesOnHover={false}
+        alphaParticles={true}
         disableRotation={false}
+        particleColors={[(THEMES.find((t) => t.id === theme) ?? THEMES[0]).ink]}
       />
-      <div className="count-up-wrapper">
-        <h1 className="count-up-mini-text">Views Today</h1>
-        <CountUp
-          from={0}
-          to={viewsToday}
-          separator=","
-          direction="up"
-          duration={1}
-          className="count-up-text"
-          delay={4}
-        />
-      </div>
-      <Navbar
-        items={nav}
-        panelHeight={60}
-        baseItemSize={50}
-        magnification={70}
-      />
-      <div className="Name-Wrapper">
-        <DecryptedText
-          text="sumensite is back??"
-          speed={75}
-          maxIterations={10}
-          animateOn="both"
-          revealDirection="start"
-          sequential={true}
-          className="Name"
-        />
-        <button
-          className={`SearchButton ${active ? "active" : ""}`}
-          onClick={() => setActive(!active)}
-        >
-          <i
-            className="fa-solid fa-magnifying-glass"
-            style={{
-              color: "#fff",
-              fontSize: "150%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "100%",
-              height: "100%",
-            }}
-          ></i>
-        </button>
-        <SearchBar
-          active={active}
-          setIframeSrc={setIframeSrc}
-          setIframeLoading={setIframeLoading}
-        />
-      </div>
+      <Navbar />
+
+      <main className="home">
+        <div className="home-inner">
+          <h1 className="home-title">
+            <DecryptedText
+              text="sumensite is back??"
+              speed={75}
+              maxIterations={10}
+              animateOn="both"
+              revealDirection="start"
+              sequential={true}
+            />
+          </h1>
+          <p className="home-note">
+            <CountUp
+              from={0}
+              to={viewsToday}
+              separator=","
+              direction="up"
+              duration={1.2}
+              delay={1}
+            />{" "}
+            visits today
+          </p>
+
+          <SearchBar setIframeSrc={setIframeSrc} />
+
+          <section className="home-stars">
+            <h2>Your starred games</h2>
+            {starredGames.length > 0 ? (
+              <div className="star-row">
+                {starredGames.map((g) => (
+                  <a key={g.name} href={gameLink(g.link)} title={g.name}>
+                    <img src={g.image} alt={g.name} />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p>
+                Star a game on the Games page and it shows up here, one click
+                from the front door.
+              </p>
+            )}
+          </section>
+
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+          >
+            Take the tour again
+          </button>
+        </div>
+      </main>
 
       <div
         ref={chatRef}
@@ -271,6 +254,7 @@ const App = () => {
           title="chat"
         />
         <i className="fa-solid fa-message-dots chati"></i>
+        <span className="chat-label">Chat</span>
       </div>
 
       

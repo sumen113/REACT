@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import BlurText from "./BlurText";
 import ShinyText from "./ShinyText";
-import GradientText from "./GradientText";
 import DecryptedText from "./DecryptedText";
 import CountUp from "./Counter";
 import SpotlightCard from "./SpotlightCard";
@@ -116,7 +115,7 @@ function LookStep() {
   return (
     <div>
       <h2 className="ob-h2">
-        Make it <GradientText>yours</GradientText>
+        Make it yours
       </h2>
       <p className="ob-lead">
         Pick a colour. The whole site changes instantly, try a few.
@@ -130,18 +129,11 @@ function LookStep() {
             aria-checked={theme === t.id}
             className={`ob-swatch ${theme === t.id ? "on" : ""}`}
             onClick={() => pickTheme(t.id)}
-            title={t.id}
-            style={{
-              background: `linear-gradient(135deg, ${t.light}, ${t.text})`,
-            }}
+            title={t.label}
+            style={{ background: t.bg, color: t.ink, borderColor: t.ink }}
           >
-            {theme === t.id && (
-              <motion.i
-                className="fa-solid fa-check"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-              />
-            )}
+            Aa
+            <i style={{ background: t.text }} />
           </button>
         ))}
       </div>
@@ -215,7 +207,7 @@ function GamesStep() {
   return (
     <div>
       <h2 className="ob-h2">
-        Find any game <GradientText>fast</GradientText>
+        Find any game fast
       </h2>
       <p className="ob-lead">
         The Games page has a search bar that filters as you type.
@@ -297,7 +289,7 @@ function DockStep() {
   return (
     <div>
       <h2 className="ob-h2">
-        The bar inside every <GradientText>game</GradientText>
+        The bar inside every game
       </h2>
       <p className="ob-lead">
         Open any game and a bar floats at the bottom. This one is a live demo.
@@ -407,7 +399,7 @@ function AppsStep() {
   return (
     <div>
       <h2 className="ob-h2">
-        Apps, sites and <GradientText>search</GradientText>
+        Apps, sites and search
       </h2>
       <p className="ob-lead">
         The Apps page has your favourites. The search button on the home page
@@ -462,7 +454,7 @@ function ChatStep() {
   return (
     <div>
       <h2 className="ob-h2">
-        Talk to <GradientText>everyone</GradientText> else
+        Talk to everyone else
       </h2>
       <p className="ob-lead">
         The chat bubble on the home page opens a live chat. Pick a name the
@@ -617,12 +609,6 @@ function Tour({ onClose }) {
       ref={dialogRef}
       tabIndex={-1}
     >
-      <div className="ob-aurora" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-
       <ClickSpark>
         <motion.div
           className="ob-shell"

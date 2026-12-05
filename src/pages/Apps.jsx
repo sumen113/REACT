@@ -1,8 +1,8 @@
 import { useState, useEffect, useLayoutEffect } from "react";
-import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
 import Select from "../components/Selector";
+import PageHead from "../components/PageHead";
 
 const Apps = () => {
   const setCookie = (name, value, days = 365) => {
@@ -79,38 +79,6 @@ const Apps = () => {
     link.href = activeCloak.favicon;
   }, [cloak]);
 
-  const nav = [
-    {
-      icon: (
-        <i
-          className="fa-solid fa-house"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Home",
-      onClick: () => (window.location.href = "/"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-gamepad-modern"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Games",
-      onClick: () => (window.location.href = "games"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-popcorn"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Movies",
-      onClick: () => (window.location.href = "movies"),
-    },
-  ];
 
   const initialApps = [
     {
@@ -306,22 +274,11 @@ const Apps = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
-      <Particles
-        particleCount={200}
-        particleSpread={5}
-        speed={0.1}
-        particleBaseSize={100}
-        moveParticlesOnHover={true}
-        alphaParticles={false}
-        disableRotation={false}
-      />
-      <Navbar
-        items={nav}
-        panelHeight={60}
-        baseItemSize={50}
-        magnification={70}
-      />
-      <Select select={sortedApps} onStarClick={toggleStar} />
+      <Navbar />
+      <main className="page-body">
+        <PageHead title="Apps" note={`${apps.filter((a) => !a.pinned).length} sites`} />
+        <Select select={sortedApps} onStarClick={toggleStar} />
+      </main>
     </div>
   );
 };

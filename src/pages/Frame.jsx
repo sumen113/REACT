@@ -133,7 +133,7 @@ const Frame = () => {
       icon: (
         <i
           className="fa-solid fa-u-turn-up-left"
-          style={{ color: "#fff", fontSize: "200%" }}
+          style={{ color: "var(--ink)", fontSize: "200%" }}
         ></i>
       ),
       label: "Back",
@@ -150,7 +150,7 @@ const Frame = () => {
         <i
           className={isStarred ? "fa-solid fa-star" : "fa-regular fa-star"}
           style={{
-            color: isStarred ? "#FFD43B" : "#fff",
+            color: isStarred ? "#FFD43B" : "var(--ink)",
             fontSize: "200%",
           }}
         ></i>
@@ -162,7 +162,7 @@ const Frame = () => {
       icon: (
         <i
           className="fa-solid fa-expand"
-          style={{ color: "#fff", fontSize: "200%" }}
+          style={{ color: "var(--ink)", fontSize: "200%" }}
         ></i>
       ),
       label: "Fullscreen",
@@ -172,7 +172,7 @@ const Frame = () => {
       icon: (
         <i
           className="fa-solid fa-chevron-down"
-          style={{ color: "#fff", fontSize: "200%" }}
+          style={{ color: "var(--ink)", fontSize: "200%" }}
         ></i>
       ),
       label: "Hide bar",

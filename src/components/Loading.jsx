@@ -44,10 +44,9 @@ const LoadingScreen = ({ loading, loaderType = "FidgetSpinner" }) => {
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            backgroundColor: "#1B1B1B",
+            backgroundColor: "var(--bg)",
             zIndex: 9999,
-            color: "white",
-            fontFamily: "monospace",
+            color: "var(--ink)",
           }}
         >
           <Loader
@@ -77,9 +76,8 @@ const LoadingScreen = ({ loading, loaderType = "FidgetSpinner" }) => {
             transition={{ delay: 0.2 }}
             style={{
               marginTop: 20,
-              fontSize: "1.4rem",
+              fontSize: "1.8rem",
               textAlign: "center",
-              fontWeight: "bold",
             }}
             className="loading-message"
           >
