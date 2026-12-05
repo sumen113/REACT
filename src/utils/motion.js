@@ -7,7 +7,8 @@ gsap.registerPlugin(useGSAP);
 // measure the real, settled layout.
 export const motionOk = () =>
   !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
-  !document.documentElement.dataset.tour;
+  !document.documentElement.dataset.tour &&
+  document.documentElement.dataset.motion !== "off";
 
 // Page title block slides in once the loading screen is gone, then the tiles
 // follow in a quick wave. `key` changes (a new search) replay only the tiles.

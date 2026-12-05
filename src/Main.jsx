@@ -11,12 +11,17 @@ import Frame from "./pages/Frame.jsx";
 import Error from "./pages/404.jsx";
 import Chat from "./pages/Chat.jsx";
 import TourGate from "./components/Onboarding.jsx";
+import PanicKey from "./components/PanicKey.jsx";
+import { applyPrefs } from "./utils/prefs";
+
+applyPrefs();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
   <BrowserRouter>
     <TourGate />
+    <PanicKey />
     <Routes>
       <Route path="/" element={<App />} />
       <Route path="/games" element={<Games />} />

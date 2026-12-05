@@ -348,6 +348,24 @@ body {
   --page-w: 92rem;
 }
 
+html[data-tiles="small"] {
+  --tile-min: 8.5rem;
+}
+
+html[data-tiles="large"] {
+  --tile-min: 13rem;
+}
+
+/* Settings > Animations off: stop transitions and effects (not the loader). */
+html[data-motion="off"] *:not(.loading-screen, .loading-screen *),
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 .home {
   position: fixed;
   inset: 0;
@@ -527,7 +545,7 @@ body {
 
 .wrapper-game {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-min, 10.5rem), 1fr));
   gap: 2rem 1.6rem;
   max-width: var(--page-w);
   margin: 0 auto;

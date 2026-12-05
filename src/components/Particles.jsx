@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Renderer, Camera, Geometry, Program, Mesh } from "ogl";
 
 import "../Index.css";
+import { usePrefs } from "../utils/prefs";
 
 const getCSSVariable = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -87,7 +88,7 @@ const fragment = /* glsl */ `
   }
 `;
 
-const Particles = ({
+const ParticlesCanvas = ({
   particleCount = 200,
   particleSpread = 10,
   speed = 0.1,
@@ -245,6 +246,12 @@ const Particles = ({
   return (
     <div ref={containerRef} className={`particles-container ${className}`} />
   );
+};
+
+// Settings can switch the background off for the whole site.
+const Particles = (props) => {
+  const { particles } = usePrefs();
+  return particles ? <ParticlesCanvas {...props} /> : null;
 };
 
 export default Particles;
