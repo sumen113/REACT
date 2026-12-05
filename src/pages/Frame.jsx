@@ -199,7 +199,7 @@ const Frame = () => {
     loadTimer.current = setTimeout(() => setLoading(false), wait);
   };
 
-  const PROXY_BASE = "https://base-sum.onrender.com/#";
+  const PROXY_BASE = "https://ashamed-lucilia-ffsdsefe-ef618c65.koyeb.app/#";
 
   useEffect(() => {
     const updateSrcFromHash = () => {

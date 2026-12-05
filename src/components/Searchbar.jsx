@@ -3,7 +3,7 @@ import React, { useState } from "react";
 const SearchBar = ({ active, setIframeSrc }) => {
   const [query, setQuery] = useState("");
 
-  const PROXY_BASE = "https://base-sum.onrender.com/#";
+  const PROXY_BASE = "https://ashamed-lucilia-ffsdsefe-ef618c65.koyeb.app/#";
 
   const getValidUrl = (input) => {
     if (!input) return null;
