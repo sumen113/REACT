@@ -1,29 +1,11 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
-import SpotlightCard from "../components/SpotlightCard";
-import ShinyText from "../components/ShinyText";
 import SpinnerPreview from "../components/SpinnerPreview";
 import { TOUR_EVENT } from "../components/Onboarding";
 import "../Settings.css";
 import { setCookie, getCookie } from "../utils/prefs";
 import { THEMES, SPINNERS, CLOAKS } from "../data/settings";
-
-const navIcon = (cls) => (
-  <i className={cls} style={{ color: "#fff", fontSize: "200%" }}></i>
-);
-
-const NAV = [
-  { icon: navIcon("fa-solid fa-house"), label: "Home", to: "/" },
-  { icon: navIcon("fa-solid fa-gamepad-modern"), label: "Games", to: "/games" },
-  { icon: navIcon("fa-solid fa-grid-2"), label: "Apps", to: "/apps" },
-  { icon: navIcon("fa-solid fa-popcorn"), label: "Movies", to: "/movies" },
-].map(({ to, ...item }) => ({
-  ...item,
-  onClick: () => (window.location.href = to),
-}));
 
 const Settings = () => {
   const [theme, setTheme] = useState(() => {
@@ -116,72 +98,41 @@ const Settings = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
-      <Particles
-        key={theme}
-        particleCount={200}
-        particleSpread={5}
-        speed={0.1}
-        particleBaseSize={100}
-        moveParticlesOnHover={true}
-        alphaParticles={false}
-        disableRotation={false}
-      />
+      <Navbar />
 
-      <Navbar
-        items={NAV}
-        panelHeight={60}
-        baseItemSize={50}
-        magnification={70}
-      />
+      <main className="page-body">
+        <div className="settings-col">
+          <h1 className="page-title">Settings</h1>
+          <p className="page-note">saved on this device</p>
 
-      <main className="settings-scroll">
-        <header className="settings-header">
-          <h1>
-            <ShinyText text="Settings" />
-          </h1>
-          <p>Saved on this device. Changes apply straight away.</p>
-        </header>
-
-        <div className="settings-grid">
-          <SpotlightCard className="settings-card" spotlightColor={`${activeTheme.text}33`}>
-            <h2>
-              <i className="fa-solid fa-palette"></i> Theme
-            </h2>
-            <div className="swatch-grid" role="radiogroup" aria-label="Theme">
+          <section className="set-block">
+            <h2>Board colour</h2>
+            <div className="theme-grid" role="radiogroup" aria-label="Board colour">
               {THEMES.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   role="radio"
                   aria-checked={theme === t.id}
-                  className={`swatch ${theme === t.id ? "selected" : ""}`}
+                  className={`theme-opt ${theme === t.id ? "selected" : ""}`}
                   onClick={() => setTheme(t.id)}
                 >
-                  {theme === t.id && (
-                    <motion.span
-                      layoutId="theme-ring"
-                      className="swatch-ring"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
                   <span
-                    className="swatch-dot"
-                    style={{
-                      background: `linear-gradient(135deg, ${t.light}, ${t.text})`,
-                      boxShadow: `0 0 0 4px ${t.dark}`,
-                    }}
-                  />
-                  <span className="swatch-name">{t.id}</span>
+                    className="theme-chip"
+                    style={{ background: t.bg, color: t.ink, borderColor: t.ink }}
+                  >
+                    Aa
+                    <i style={{ background: t.text }} />
+                  </span>
+                  <span className="theme-name">{t.label}</span>
                 </button>
               ))}
             </div>
-          </SpotlightCard>
+          </section>
 
-          <SpotlightCard className="settings-card" spotlightColor={`${activeTheme.text}33`}>
-            <h2>
-              <i className="fa-solid fa-mask"></i> Tab disguise
-            </h2>
-            <p className="card-hint">What the browser tab shows.</p>
+          <section className="set-block">
+            <h2>Tab disguise</h2>
+            <p className="set-hint">What the browser tab says and shows.</p>
             <div className="cloak-list" role="radiogroup" aria-label="Tab disguise">
               {CLOAKS.map((c) => (
                 <button
@@ -194,48 +145,16 @@ const Settings = () => {
                 >
                   <img src={c.favicon} alt="" width="20" height="20" />
                   <span className="cloak-name">{c.name}</span>
-                  <AnimatePresence>
-                    {cloak === c.id && (
-                      <motion.i
-                        className="fa-solid fa-check"
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                      />
-                    )}
-                  </AnimatePresence>
+                  {cloak === c.id && <i className="fa-solid fa-check"></i>}
                 </button>
               ))}
             </div>
-          </SpotlightCard>
+          </section>
 
-          <SpotlightCard className="settings-card wide" spotlightColor={`${activeTheme.text}33`}>
-            <div className="card-title-row">
-              <h2>
-                <i className="fa-solid fa-circle-play"></i> Tutorial
-              </h2>
-              <button
-                type="button"
-                className="pill-btn"
-                onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
-              >
-                Replay tour
-              </button>
-            </div>
-            <p className="card-hint" style={{ margin: 0 }}>
-              A quick walk through everything on SumenSite.
-            </p>
-          </SpotlightCard>
-
-          <SpotlightCard
-            className="settings-card wide"
-            spotlightColor={`${activeTheme.text}33`}
-          >
-            <div className="card-title-row">
-              <h2>
-                <i className="fa-solid fa-spinner"></i> Loading animation
-              </h2>
-              <button type="button" className="pill-btn" onClick={previewLoader}>
+          <section className="set-block">
+            <div className="set-row">
+              <h2>Loading animation</h2>
+              <button type="button" className="btn small" onClick={previewLoader}>
                 Preview
               </button>
             </div>
@@ -254,22 +173,25 @@ const Settings = () => {
                 </button>
               ))}
             </div>
-          </SpotlightCard>
+          </section>
+
+          <section className="set-block">
+            <div className="set-row">
+              <h2>Tour</h2>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+              >
+                Replay tour
+              </button>
+            </div>
+            <p className="set-hint">The walkthrough you saw on your first visit.</p>
+          </section>
         </div>
       </main>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            className="settings-toast"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {toast && <div className="settings-toast">{toast}</div>}
     </div>
   );
 };

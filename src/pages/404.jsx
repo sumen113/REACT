@@ -1,5 +1,4 @@
 import { useState, useEffect, useLayoutEffect } from "react";
-import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
 
@@ -88,40 +87,17 @@ const Error = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
-      <Particles
-        particleCount={200}
-        particleSpread={5}
-        speed={0.1}
-        particleBaseSize={100}
-        moveParticlesOnHover={true}
-        alphaParticles={false}
-        disableRotation={false}
-      />
-      <h2
-        style={{
-          position: "absolute",
-          top: "40%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          fontSize: "3rem",
-          textAlign: "center",
-        }}
-      >
-        404 - Page Not Found
-      </h2>
-      <h2
-        className="dark"
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          fontSize: "1.5rem",
-          textAlign: "center",
-        }}
-      >
-        This might be an error or... you just got lost
-      </h2>
+      <Navbar />
+      <main className="lost">
+        <h1>404</h1>
+        <p>
+          There&rsquo;s nothing at this address. It might have moved, or the
+          link has a typo.
+        </p>
+        <a className="btn" href="/">
+          Back to the front page
+        </a>
+      </main>
     </div>
   );
 };

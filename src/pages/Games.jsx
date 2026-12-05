@@ -1,8 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
 import Navbar from "../components/Navbar";
 import Select from "../components/Selector";
+import PageHead from "../components/PageHead";
 import { GAMES } from "../data/games";
 import { getStarred, saveStarred } from "../utils/starred";
 
@@ -76,38 +76,6 @@ const Games = () => {
     link.href = activeCloak.favicon;
   }, [cloak]);
 
-  const nav = [
-    {
-      icon: (
-        <i
-          className="fa-solid fa-house"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Home",
-      onClick: () => (window.location.href = "/"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-grid-2"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Apps",
-      onClick: () => (window.location.href = "apps"),
-    },
-    {
-      icon: (
-        <i
-          className="fa-solid fa-popcorn"
-          style={{ color: "#fff", fontSize: "200%" }}
-        ></i>
-      ),
-      label: "Movies",
-      onClick: () => (window.location.href = "movies"),
-    },
-  ];
 
 
   const [games, setGames] = useState(() => {
@@ -164,6 +132,7 @@ const Games = () => {
     ? sortedGames.filter((game) => normalize(game.name).includes(q))
     : sortedGames;
 
+  const total = games.filter((g) => !g.pinned).length;
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const handleLoad = () => {
@@ -179,65 +148,57 @@ const Games = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
-      <Particles
-        particleCount={200}
-        particleSpread={5}
-        speed={0.1}
-        particleBaseSize={100}
-        moveParticlesOnHover={true}
-        alphaParticles={false}
-        disableRotation={false}
-      />
-      <Navbar
-        items={nav}
-        panelHeight={60}
-        baseItemSize={50}
-        magnification={70}
-      />
+      <Navbar />
 
-      <div className="games-search">
-        <i className="fa-solid fa-magnifying-glass games-search-icon"></i>
-        <input
-          ref={searchRef}
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setQuery("");
-              e.currentTarget.blur();
-            }
-          }}
-          placeholder="Search games...  ( press / )"
-          aria-label="Search games"
-          autoComplete="off"
-          spellCheck="false"
-        />
-        {query && (
-          <button
-            type="button"
-            className="games-search-clear"
-            onClick={() => {
-              setQuery("");
-              searchRef.current?.focus();
-            }}
-            aria-label="Clear search"
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+      <main className="page-body">
+        <PageHead
+          title="Games"
+          note={q ? `${visibleGames.filter((g) => !g.pinned).length} of ${total}` : `${total} games`}
+        >
+          <div className="page-search">
+            <input
+              ref={searchRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  e.currentTarget.blur();
+                }
+              }}
+              placeholder="Search games  ( / )"
+              aria-label="Search games"
+              autoComplete="off"
+              spellCheck="false"
+            />
+            {query && (
+              <button
+                type="button"
+                className="page-search-clear"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+                aria-label="Clear search"
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            )}
+          </div>
+        </PageHead>
+
+        {visibleGames.length > 0 ? (
+          <Select select={visibleGames} onStarClick={toggleStar} />
+        ) : (
+          <div className="games-empty">
+            <p>No game called &ldquo;{query}&rdquo;.</p>
+            <a href="https://tally.so/r/yPJDzx" target="_blank" rel="noopener noreferrer">
+              Suggest it
+            </a>
+          </div>
         )}
-      </div>
-
-      {visibleGames.length > 0 ? (
-        <Select select={visibleGames} onStarClick={toggleStar} />
-      ) : (
-        <div className="games-empty">
-          <p>No games match &ldquo;{query}&rdquo;.</p>
-          <a href="https://tally.so/r/yPJDzx" target="_blank" rel="noopener noreferrer">
-            Suggest it
-          </a>
-        </div>
-      )}
+      </main>
     </div>
   );
 };

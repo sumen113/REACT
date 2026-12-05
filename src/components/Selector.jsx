@@ -23,32 +23,26 @@ const Select = ({ select, onStarClick }) => {
             target={isNewTab ? "_blank" : undefined}
             rel={isNewTab ? "noopener noreferrer" : undefined}
             className="base-game"
-            style={{
-              textDecoration: "none",
-              color: "inherit",
-              position: "relative",
-            }}
           >
             <div className="image-game">
               <img src={game.image} alt={game.name} />
             </div>
 
-            <h2>{game.name}</h2>
+            <span className="game-name">{game.name}</span>
 
             {game.star && (
               <div
-                className="star"
+                className={`star ${game.starred ? "on" : ""}`}
+                role="button"
+                aria-label={game.starred ? "Unstar" : "Star"}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   onStarClick(game.name);
                 }}
-                style={{
-                  opacity: game.starred ? 1 : 0.4,
-                  cursor: game.pinned ? "not-allowed" : "pointer",
-                }}
+                style={{ cursor: game.pinned ? "not-allowed" : "pointer" }}
               >
-                <img src={STAR_SVG} alt="star" />
+                <img src={STAR_SVG} alt="" />
               </div>
             )}
           </a>
