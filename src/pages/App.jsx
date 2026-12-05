@@ -201,7 +201,7 @@ const App = () => {
         <h1 className="home-title" data-tour="title">
           <DecryptedText
             key={loading ? "wait" : "go"}
-            text="sumensite is back??"
+            text="sumensite"
             speed={75}
             maxIterations={10}
             animateOn="both"
@@ -247,7 +247,7 @@ const App = () => {
               ))}
             </div>
           ) : (
-            <p>Games and apps you open show up here, one click from the front door.</p>
+            <p>you haven't used a single game/app yet</p>
           )}
         </section>
 
@@ -256,7 +256,7 @@ const App = () => {
           className="link-btn"
           onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
         >
-          <i className="fa-solid fa-circle-play"></i> Take the tour
+          <i className="fa-solid fa-circle-play"></i> retake the tutorial?
         </button>
       </main>
 
