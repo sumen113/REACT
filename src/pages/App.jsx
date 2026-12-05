@@ -1,5 +1,6 @@
-import { useRef, useState, useEffect, useLayoutEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
 import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
@@ -13,6 +14,8 @@ import Particles from "../components/Particles";
 
 import useGlobalDailyCounter from "../components/UseGlobalDailyCounter";
 
+gsap.registerPlugin(Flip);
+
 const App = () => {
   const [iframeSrc, setIframeSrc] = useState(null);
   const [iframeLoading, setIframeLoading] = useState(false);
@@ -24,29 +27,63 @@ const App = () => {
   const chatFrameRef = useRef(null);
   const [chatFull, setChatFull] = useState(false);
 
+  // The chat button grows into the chat panel (and back) with GSAP Flip:
+  // note where it is now, change the state, and the layout effect below
+  // animates from the old box to the new one.
+  const flipState = useRef(null);
+  const flipChat = useCallback((change) => {
+    flipState.current =
+      chatRef.current && motionOk()
+        ? Flip.getState(chatRef.current, { props: "borderRadius,backgroundColor" })
+        : null;
+    change();
+  }, []);
+
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    flipState.current = null;
+    const el = chatRef.current;
+    if (!state || !el) return;
+    el.classList.add("flipping");
+    Flip.from(state, {
+      duration: 0.65,
+      ease: "power3.inOut",
+      scale: false,
+      props: "borderRadius,backgroundColor",
+      onComplete: () => el.classList.remove("flipping"),
+    });
+    if (sactive && chatFrameRef.current) {
+      gsap.fromTo(
+        chatFrameRef.current,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.4, delay: 0.35, clearProps: "opacity,visibility" }
+      );
+    }
+  }, [sactive, chatFull]);
+
   useEffect(() => {
     function handleClickOutside(e) {
       // While the chat fills the screen, clicks on its edge shouldn't close it
       if (chatFull) return;
       if (chatRef.current && !chatRef.current.contains(e.target)) {
-        satActive(false);
+        flipChat(() => satActive(false));
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [chatFull]);
+  }, [chatFull, flipChat]);
 
   // The chat (an iframe) asks this page to make it full screen
   useEffect(() => {
     const onMessage = (e) => {
       if (e.origin !== window.location.origin) return;
       if (e.source !== chatFrameRef.current?.contentWindow) return;
-      if (e.data?.type === "chat-expand") setChatFull(!!e.data.expanded);
+      if (e.data?.type === "chat-expand") flipChat(() => setChatFull(!!e.data.expanded));
     };
     const onKey = (e) => {
       if (e.key === "Escape" && chatFull) {
-        setChatFull(false);
+        flipChat(() => setChatFull(false));
         chatFrameRef.current?.contentWindow?.postMessage(
           { type: "chat-collapse" },
           window.location.origin
@@ -59,7 +96,7 @@ const App = () => {
       window.removeEventListener("message", onMessage);
       window.removeEventListener("keydown", onKey);
     };
-  }, [chatFull]);
+  }, [chatFull, flipChat]);
 
   const viewsToday = useGlobalDailyCounter();
 
@@ -176,7 +213,8 @@ const App = () => {
       });
       tl.from(".home .chip", { y: 22, autoAlpha: 0, duration: 0.55 }, 0.5)
         .from(".home-search", { y: 26, autoAlpha: 0, scale: 0.96, duration: 0.65 }, 0.6)
-        .from(".home-recent, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 0.8);
+        .from(".home-recent h2, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 0.8)
+        .from(".star-row a", { scale: 0.6, autoAlpha: 0, stagger: 0.06, duration: 0.45, ease: "back.out(1.6)" }, 0.95);
     },
     { scope: homeRef, dependencies: [loading], revertOnUpdate: true }
   );
@@ -198,6 +236,8 @@ const App = () => {
       <Navbar />
 
       <main className="home" ref={homeRef}>
+        <div className="home-inner">
+        <div className="home-hero">
         <h1 className="home-title" data-tour="title">
           <DecryptedText
             key={loading ? "wait" : "go"}
@@ -227,6 +267,15 @@ const App = () => {
 
         <SearchBar setIframeSrc={setIframeSrc} />
 
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+        >
+          <i className="fa-solid fa-circle-play"></i> retake the tutorial?
+        </button>
+        </div>
+
         <section className="home-recent" data-tour="recent">
           <h2>
             <i className="fa-solid fa-clock-rotate-left"></i> Recently played
@@ -250,14 +299,7 @@ const App = () => {
             <p>you haven't used a single game/app yet</p>
           )}
         </section>
-
-        <button
-          type="button"
-          className="link-btn"
-          onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
-        >
-          <i className="fa-solid fa-circle-play"></i> retake the tutorial?
-        </button>
+        </div>
       </main>
 
       <div
@@ -265,7 +307,7 @@ const App = () => {
         data-tour="chat"
         className={`chatb ${sactive ? "active" : ""} ${chatFull ? "full" : ""}`}
         onClick={() => {
-          if (!chatFull) satActive((prev) => !prev);
+          if (!chatFull) flipChat(() => satActive((prev) => !prev));
         }}
       >
         <iframe
