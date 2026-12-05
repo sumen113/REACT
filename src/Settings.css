@@ -1,17 +1,28 @@
 .settings-col {
-  max-width: 44rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.4rem;
+  max-width: var(--page-w);
   margin: 0 auto;
   text-align: center;
 }
 
-.settings-col .page-head {
-  margin-bottom: 1.4rem;
+.settings-col > .page-head {
+  grid-column: 1 / -1;
+  margin: 0 0 0.6rem;
+  width: 100%;
 }
 
 .set-block {
-  margin-top: 1.2rem;
-  padding: 1.5rem 1.4rem 1.6rem;
+  padding: 1.8rem 1.8rem 2rem;
   border-radius: 26px;
+}
+
+@media (max-width: 900px) {
+  .settings-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .set-block h2 {
@@ -26,10 +37,10 @@
 
 /* ===== theme ===== */
 .theme-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 4.6rem);
   justify-content: center;
-  gap: 0.9rem;
+  gap: 1.2rem 1.4rem;
 }
 
 .theme-opt {
@@ -37,7 +48,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  width: 4rem;
+  width: 4.6rem;
   padding: 0;
   border: none;
   background: none;
@@ -61,10 +72,10 @@
 
 .theme-chip i {
   position: absolute;
-  right: 0.55rem;
-  bottom: 0.55rem;
-  width: 1.1rem;
-  height: 1.1rem;
+  inset: 0;
+  margin: auto;
+  width: 1.3rem;
+  height: 1.3rem;
   border-radius: 50%;
 }
 
@@ -86,7 +97,7 @@
 .cloak-list {
   display: grid;
   gap: 0.6rem;
-  max-width: 26rem;
+  max-width: 30rem;
   margin: 0 auto;
 }
 

@@ -236,19 +236,31 @@ const App = () => {
 
         <SearchBar setIframeSrc={setIframeSrc} />
 
-        <div className="home-jump">
-          <Link className="btn soft" to="/games">
-            <i className="fa-solid fa-gamepad-modern"></i> Games
+        <nav className="home-jump" aria-label="Browse">
+          <Link className="jump-card glass" to="/games">
+            <span className="jump-icon"><i className="fa-solid fa-gamepad-modern"></i></span>
+            <span className="jump-text">
+              <strong>Games</strong>
+              <small>Play right in your browser</small>
+            </span>
           </Link>
-          <Link className="btn soft" to="/apps">
-            <i className="fa-solid fa-grid-2"></i> Apps
+          <Link className="jump-card glass" to="/apps">
+            <span className="jump-icon"><i className="fa-solid fa-grid-2"></i></span>
+            <span className="jump-text">
+              <strong>Apps</strong>
+              <small>Music, video, chat and more</small>
+            </span>
           </Link>
-          <Link className="btn soft" to="/movies">
-            <i className="fa-solid fa-popcorn"></i> Movies
+          <Link className="jump-card glass" to="/movies">
+            <span className="jump-icon"><i className="fa-solid fa-popcorn"></i></span>
+            <span className="jump-text">
+              <strong>Movies</strong>
+              <small>Watch movies and shows</small>
+            </span>
           </Link>
-        </div>
+        </nav>
 
-        <section className="home-stars" data-tour="stars">
+        <section className="home-stars glass" data-tour="stars">
           <h2>
             <i className="fa-solid fa-star"></i> Your starred games
           </h2>

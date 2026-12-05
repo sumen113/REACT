@@ -4,6 +4,7 @@ import LoadingScreen from "../components/Loading";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
+import PageHead from "../components/PageHead";
 import Navbar from "../components/Navbar";
 import SpinnerPreview from "../components/SpinnerPreview";
 import { TOUR_EVENT } from "../components/Onboarding";
@@ -132,14 +133,12 @@ const Settings = () => {
 
       <main className="page-body" ref={bodyRef}>
         <div className="settings-col">
-          <div className="page-head">
-            <h1 className="page-title">
-              <i className="fa-solid fa-gear"></i> Settings
-            </h1>
-            <span className="chip glass">
-              <i className="fa-solid fa-floppy-disk"></i> Saved on this device
-            </span>
-          </div>
+          <PageHead
+            title="Settings"
+            icon="fa-solid fa-gear"
+            note="Saved on this device"
+            noteIcon="fa-solid fa-floppy-disk"
+          />
 
           <section className="set-block glass">
             <h2>
@@ -157,7 +156,7 @@ const Settings = () => {
                 >
                   <span
                     className="theme-chip"
-                    style={{ background: `linear-gradient(135deg, ${t.dark}, ${t.light})` }}
+                    style={{ background: t.light }}
                   >
                     <i style={{ background: t.text }} />
                   </span>

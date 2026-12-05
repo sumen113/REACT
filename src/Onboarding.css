@@ -221,10 +221,10 @@
 
 .tour-swatch i {
   position: absolute;
-  right: 0.35rem;
-  bottom: 0.35rem;
-  width: 0.7rem;
-  height: 0.7rem;
+  inset: 0;
+  margin: auto;
+  width: 0.9rem;
+  height: 0.9rem;
   border-radius: 50%;
 }
 
