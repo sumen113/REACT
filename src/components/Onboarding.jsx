@@ -95,7 +95,7 @@ function Look() {
             title={t.label}
             className={`tour-swatch ${theme === t.id ? "on" : ""}`}
             onClick={() => pickTheme(t.id)}
-            style={{ background: `linear-gradient(135deg, ${t.dark}, ${t.light})` }}
+            style={{ background: t.light }}
           >
             <i style={{ background: t.text }} />
           </button>
