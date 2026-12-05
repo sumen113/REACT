@@ -1,11 +1,9 @@
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
-import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
-import { GAMES } from "../data/games";
-import { getStarred } from "../utils/starred";
+import { getRecent, addRecent, recentHref } from "../utils/recent";
 import { TOUR_EVENT } from "../components/Onboarding";
 import SearchBar from "../components/Searchbar";
 import CountUp from "../components/Counter";
@@ -14,9 +12,6 @@ import DecryptedText from "../components/DecryptedText";
 import Particles from "../components/Particles";
 
 import useGlobalDailyCounter from "../components/UseGlobalDailyCounter";
-
-const gameLink = (link) =>
-  link.startsWith("http") || link.startsWith("/play/") ? `/frame#${link}` : link;
 
 const App = () => {
   const [iframeSrc, setIframeSrc] = useState(null);
@@ -181,16 +176,12 @@ const App = () => {
       });
       tl.from(".home .chip", { y: 22, autoAlpha: 0, duration: 0.55 }, 0.5)
         .from(".home-search", { y: 26, autoAlpha: 0, scale: 0.96, duration: 0.65 }, 0.6)
-        .from(".home-jump > *", { y: 22, autoAlpha: 0, stagger: 0.09, duration: 0.5 }, 0.8)
-        .from(".home-stars, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 1);
+        .from(".home-recent, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 0.8);
     },
     { scope: homeRef, dependencies: [loading], revertOnUpdate: true }
   );
 
-  const starredGames = (() => {
-    const names = getStarred();
-    return GAMES.filter((g) => !g.pinned && names.includes(g.name)).slice(0, 8);
-  })();
+  const [recent] = useState(getRecent);
 
   return (
     <div className="View">
@@ -236,47 +227,27 @@ const App = () => {
 
         <SearchBar setIframeSrc={setIframeSrc} />
 
-        <nav className="home-jump" aria-label="Browse">
-          <Link className="jump-card glass" to="/games">
-            <span className="jump-icon"><i className="fa-solid fa-gamepad-modern"></i></span>
-            <span className="jump-text">
-              <strong>Games</strong>
-              <small>Play right in your browser</small>
-            </span>
-          </Link>
-          <Link className="jump-card glass" to="/apps">
-            <span className="jump-icon"><i className="fa-solid fa-grid-2"></i></span>
-            <span className="jump-text">
-              <strong>Apps</strong>
-              <small>Music, video, chat and more</small>
-            </span>
-          </Link>
-          <Link className="jump-card glass" to="/movies">
-            <span className="jump-icon"><i className="fa-solid fa-popcorn"></i></span>
-            <span className="jump-text">
-              <strong>Movies</strong>
-              <small>Watch movies and shows</small>
-            </span>
-          </Link>
-        </nav>
-
-        <section className="home-stars glass" data-tour="stars">
+        <section className="home-recent" data-tour="recent">
           <h2>
-            <i className="fa-solid fa-star"></i> Your starred games
+            <i className="fa-solid fa-clock-rotate-left"></i> Recently played
           </h2>
-          {starredGames.length > 0 ? (
+          {recent.length > 0 ? (
             <div className="star-row">
-              {starredGames.map((g) => (
-                <a key={g.name} href={gameLink(g.link)} title={g.name}>
-                  <img src={g.image} alt={g.name} />
+              {recent.map((r) => (
+                <a
+                  key={r.name}
+                  href={recentHref(r)}
+                  target={r.newTab ? "_blank" : undefined}
+                  rel={r.newTab ? "noopener noreferrer" : undefined}
+                  title={r.name}
+                  onClick={() => addRecent(r)}
+                >
+                  <img src={r.image} alt={r.name} />
                 </a>
               ))}
             </div>
           ) : (
-            <p>
-              Star a game on the Games page and it shows up here, one click from
-              the front door.
-            </p>
+            <p>Games and apps you open show up here, one click from the front door.</p>
           )}
         </section>
 
