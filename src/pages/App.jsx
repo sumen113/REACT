@@ -1,9 +1,12 @@
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
 import { GAMES } from "../data/games";
 import { getStarred } from "../utils/starred";
 import { TOUR_EVENT } from "../components/Onboarding";
-import { THEMES } from "../data/settings";
 import SearchBar from "../components/Searchbar";
 import CountUp from "../components/Counter";
 import LoadingScreen from "../components/Loading";
@@ -166,6 +169,24 @@ const App = () => {
     return () => window.removeEventListener("load", handleLoad);
   }, []);
 
+  const homeRef = useRef(null);
+  useGSAP(
+    () => {
+      if (loading || !motionOk()) return;
+      const tl = gsap.timeline({
+        defaults: {
+          ease: "power3.out",
+          clearProps: "opacity,visibility,transform",
+        },
+      });
+      tl.from(".home .chip", { y: 22, autoAlpha: 0, duration: 0.55 }, 0.5)
+        .from(".home-search", { y: 26, autoAlpha: 0, scale: 0.96, duration: 0.65 }, 0.6)
+        .from(".home-jump > *", { y: 22, autoAlpha: 0, stagger: 0.09, duration: 0.5 }, 0.8)
+        .from(".home-stars, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 1);
+    },
+    { scope: homeRef, dependencies: [loading], revertOnUpdate: true }
+  );
+
   const starredGames = (() => {
     const names = getStarred();
     return GAMES.filter((g) => !g.pinned && names.includes(g.name)).slice(0, 8);
@@ -175,30 +196,32 @@ const App = () => {
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
       <Particles
-        particleCount={70}
-        particleSpread={6}
-        speed={0.05}
-        particleBaseSize={70}
-        moveParticlesOnHover={false}
-        alphaParticles={true}
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
         disableRotation={false}
-        particleColors={[(THEMES.find((t) => t.id === theme) ?? THEMES[0]).ink]}
       />
       <Navbar />
 
-      <main className="home">
-        <div className="home-inner">
-          <h1 className="home-title">
-            <DecryptedText
-              text="sumensite is back??"
-              speed={75}
-              maxIterations={10}
-              animateOn="both"
-              revealDirection="start"
-              sequential={true}
-            />
-          </h1>
-          <p className="home-note">
+      <main className="home" ref={homeRef}>
+        <h1 className="home-title" data-tour="title">
+          <DecryptedText
+            key={loading ? "wait" : "go"}
+            text="sumensite is back??"
+            speed={75}
+            maxIterations={10}
+            animateOn="both"
+            revealDirection="start"
+            sequential={true}
+          />
+        </h1>
+
+        <span className="chip glass">
+          <i className="fa-solid fa-eye"></i>
+          <span>
             <CountUp
               from={0}
               to={viewsToday}
@@ -208,40 +231,55 @@ const App = () => {
               delay={1}
             />{" "}
             visits today
-          </p>
+          </span>
+        </span>
 
-          <SearchBar setIframeSrc={setIframeSrc} />
+        <SearchBar setIframeSrc={setIframeSrc} />
 
-          <section className="home-stars">
-            <h2>Your starred games</h2>
-            {starredGames.length > 0 ? (
-              <div className="star-row">
-                {starredGames.map((g) => (
-                  <a key={g.name} href={gameLink(g.link)} title={g.name}>
-                    <img src={g.image} alt={g.name} />
-                  </a>
-                ))}
-              </div>
-            ) : (
-              <p>
-                Star a game on the Games page and it shows up here, one click
-                from the front door.
-              </p>
-            )}
-          </section>
-
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
-          >
-            Take the tour again
-          </button>
+        <div className="home-jump">
+          <Link className="btn soft" to="/games">
+            <i className="fa-solid fa-gamepad-modern"></i> Games
+          </Link>
+          <Link className="btn soft" to="/apps">
+            <i className="fa-solid fa-grid-2"></i> Apps
+          </Link>
+          <Link className="btn soft" to="/movies">
+            <i className="fa-solid fa-popcorn"></i> Movies
+          </Link>
         </div>
+
+        <section className="home-stars" data-tour="stars">
+          <h2>
+            <i className="fa-solid fa-star"></i> Your starred games
+          </h2>
+          {starredGames.length > 0 ? (
+            <div className="star-row">
+              {starredGames.map((g) => (
+                <a key={g.name} href={gameLink(g.link)} title={g.name}>
+                  <img src={g.image} alt={g.name} />
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p>
+              Star a game on the Games page and it shows up here, one click from
+              the front door.
+            </p>
+          )}
+        </section>
+
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))}
+        >
+          <i className="fa-solid fa-circle-play"></i> Take the tour
+        </button>
       </main>
 
       <div
         ref={chatRef}
+        data-tour="chat"
         className={`chatb ${sactive ? "active" : ""} ${chatFull ? "full" : ""}`}
         onClick={() => {
           if (!chatFull) satActive((prev) => !prev);

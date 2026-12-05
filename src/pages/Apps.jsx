@@ -1,5 +1,7 @@
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
+import { usePageEntrance } from "../utils/motion";
 import Navbar from "../components/Navbar";
 import Select from "../components/Selector";
 import PageHead from "../components/PageHead";
@@ -260,6 +262,8 @@ const Apps = () => {
   });
 
   const [loading, setLoading] = useState(true);
+  const bodyRef = useRef(null);
+  usePageEntrance(bodyRef, !loading);
   useEffect(() => {
     const handleLoad = () => {
       setTimeout(() => setLoading(false), 1000);
@@ -274,9 +278,22 @@ const Apps = () => {
   return (
     <div className="View">
       <LoadingScreen loading={loading} loaderType={loaderType} />
+      <Particles
+        particleCount={200}
+        particleSpread={5}
+        speed={0.1}
+        particleBaseSize={100}
+        moveParticlesOnHover={true}
+        alphaParticles={false}
+        disableRotation={false}
+      />
       <Navbar />
-      <main className="page-body">
-        <PageHead title="Apps" note={`${apps.filter((a) => !a.pinned).length} sites`} />
+      <main className="page-body" ref={bodyRef}>
+        <PageHead
+          title="Apps"
+          icon="fa-solid fa-grid-2"
+          note={`${apps.filter((a) => !a.pinned).length} sites`}
+        />
         <Select select={sortedApps} onStarClick={toggleStar} />
       </main>
     </div>

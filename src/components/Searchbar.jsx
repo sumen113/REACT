@@ -38,18 +38,24 @@ const SearchBar = ({ setIframeSrc }) => {
   };
 
   return (
-    <form className="home-search" onSubmit={submit} role="search">
+    <form
+      className="search-pill glass home-search"
+      onSubmit={submit}
+      role="search"
+      data-tour="search"
+    >
+      <i className="fa-solid fa-magnifying-glass"></i>
       <input
         type="text"
-        placeholder="Search the web or paste a link"
-        aria-label="Search the web or paste a link"
+        placeholder="Search or paste a link"
+        aria-label="Search or paste a link"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         autoComplete="off"
         spellCheck="false"
       />
-      <button type="submit" className="btn">
-        Go
+      <button type="submit" className="go" aria-label="Go">
+        <i className="fa-solid fa-arrow-right"></i>
       </button>
     </form>
   );

@@ -1,93 +1,63 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
-import BlurText from "./BlurText";
-import ShinyText from "./ShinyText";
-import DecryptedText from "./DecryptedText";
+import gsap from "gsap";
 import CountUp from "./Counter";
-import SpotlightCard from "./SpotlightCard";
-import ClickSpark from "./ClickSpark";
 import { GAMES } from "../data/games";
 import { THEMES, CLOAKS, SPINNERS } from "../data/settings";
 import { setCookie, getCookie } from "../utils/prefs";
-import "../Settings.css";
 import "../Onboarding.css";
+
+// Fired by the "Take the tour" buttons to replay it.
+export const TOUR_EVENT = "sumensite:tour";
 
 const TOUR_KEY = "sumensite_tour_v1";
 const TOUR_PAGES = ["/", "/games", "/apps", "/movies", "/settings"];
-export const TOUR_EVENT = "sumensite:tour";
 
-const tourDone = () => {
+const reduced = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const D = (n) => (reduced() ? 0 : n);
+
+const isDone = () => {
   try {
     return localStorage.getItem(TOUR_KEY) === "1";
   } catch {
     return false;
   }
 };
-
 const markDone = () => {
   try {
     localStorage.setItem(TOUR_KEY, "1");
   } catch {
-    /* private window: the tour may show again next visit */
+    /* storage can be blocked; the tour just shows again next time */
   }
 };
 
-const normalize = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+/* ---------- extra content inside some steps ---------- */
 
-/* ---------------------------------------------------------------- steps */
-
-function WelcomeStep() {
+function Stats() {
   const stats = [
-    { label: "Games", value: GAMES.filter((g) => g.star).length },
-    { label: "Themes", value: THEMES.length },
-    { label: "Tab disguises", value: CLOAKS.length },
-    { label: "Loading animations", value: SPINNERS.length },
+    { value: GAMES.filter((g) => !g.pinned).length, label: "Games", icon: "fa-gamepad-modern" },
+    { value: THEMES.length, label: "Themes", icon: "fa-palette" },
+    { value: CLOAKS.length, label: "Tab disguises", icon: "fa-mask" },
+    { value: SPINNERS.length, label: "Loaders", icon: "fa-spinner" },
   ];
   return (
-    <div className="ob-center">
-      <BlurText as="h1" className="ob-title" text="Welcome to SumenSite" />
-      <p className="ob-sub">
-        <ShinyText text="Games, apps, movies and chat, all in one place." />
-      </p>
-      <p className="ob-decrypt">
-        <DecryptedText
-          text="A 60 second tour. Everything you need, nothing you don't."
-          animateOn="view"
-          sequential
-          revealDirection="start"
-          speed={28}
-        />
-      </p>
-      <div className="ob-stats">
-        {stats.map((s, i) => (
-          <motion.div
-            key={s.label}
-            className="ob-stat"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 + i * 0.1 }}
-          >
-            <CountUp
-              to={s.value}
-              duration={1.2}
-              delay={0.6}
-              className="ob-stat-num"
-            />
-            <span>{s.label}</span>
-          </motion.div>
-        ))}
-      </div>
+    <div className="tour-stats">
+      {stats.map((s) => (
+        <div key={s.label} className="tour-stat">
+          <i className={`fa-solid ${s.icon}`}></i>
+          <CountUp to={s.value} duration={1.4} delay={0.5} className="tour-stat-num" />
+          <span>{s.label}</span>
+        </div>
+      ))}
     </div>
   );
 }
 
-function LookStep() {
-  const [theme, setTheme] = useState(() => {
-    const saved = getCookie("theme");
-    const id = saved ? decodeURIComponent(saved) : "green";
-    return THEMES.some((t) => t.id === id) ? id : "green";
-  });
+function Look() {
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "green"
+  );
   const [cloak, setCloak] = useState(() => {
     const saved = getCookie("cloak");
     return saved ? decodeURIComponent(saved) : "classroom";
@@ -113,637 +83,642 @@ function LookStep() {
   };
 
   return (
-    <div>
-      <h2 className="ob-h2">
-        Make it yours
-      </h2>
-      <p className="ob-lead">
-        Pick a colour. The whole site changes instantly, try a few.
-      </p>
-      <div className="ob-swatches" role="radiogroup" aria-label="Theme">
+    <>
+      <div className="tour-swatches" role="radiogroup" aria-label="Theme">
         {THEMES.map((t) => (
           <button
             key={t.id}
             type="button"
             role="radio"
             aria-checked={theme === t.id}
-            className={`ob-swatch ${theme === t.id ? "on" : ""}`}
-            onClick={() => pickTheme(t.id)}
+            aria-label={t.label}
             title={t.label}
-            style={{ background: t.bg, color: t.ink, borderColor: t.ink }}
+            className={`tour-swatch ${theme === t.id ? "on" : ""}`}
+            onClick={() => pickTheme(t.id)}
+            style={{ background: `linear-gradient(135deg, ${t.dark}, ${t.light})` }}
           >
-            Aa
             <i style={{ background: t.text }} />
           </button>
         ))}
       </div>
-
-      <p className="ob-lead ob-mt">
-        Need your tab to blend in? Choose what it says in the browser tab.
-      </p>
-      <div className="ob-cloaks" role="radiogroup" aria-label="Tab disguise">
+      <div className="tour-chips" role="radiogroup" aria-label="Tab disguise">
         {CLOAKS.map((c) => (
           <button
             key={c.id}
             type="button"
             role="radio"
             aria-checked={cloak === c.id}
-            className={`ob-chip ${cloak === c.id ? "on" : ""}`}
+            className={`tour-chip ${cloak === c.id ? "on" : ""}`}
             onClick={() => pickCloak(c)}
           >
-            <img src={c.favicon} alt="" width="16" height="16" />
             {c.name}
           </button>
         ))}
       </div>
-      <p className="ob-note">You can change both later in Settings.</p>
-    </div>
+    </>
   );
 }
 
-function GamesStep() {
-  const queries = ["vex", "slope", "minecraft", "moto"];
-  const [qi, setQi] = useState(0);
-  const [typed, setTyped] = useState("");
-
-  // type a word, hold, erase, move to the next one
-  useEffect(() => {
-    const word = queries[qi % queries.length];
-    let timer;
-    let i = 0;
-    let erasing = false;
-    const tick = () => {
-      if (!erasing) {
-        i++;
-        setTyped(word.slice(0, i));
-        if (i >= word.length) {
-          erasing = true;
-          timer = setTimeout(tick, 1500);
-          return;
-        }
-        timer = setTimeout(tick, 150);
-      } else {
-        i--;
-        setTyped(word.slice(0, Math.max(i, 0)));
-        if (i <= 0) {
-          timer = setTimeout(() => setQi((n) => n + 1), 250);
-          return;
-        }
-        timer = setTimeout(tick, 60);
-      }
-    };
-    timer = setTimeout(tick, 500);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [qi]);
-
-  const playable = GAMES.filter((g) => g.star);
-  const q = normalize(typed);
-  const results = (q
-    ? playable.filter((g) => normalize(g.name).includes(q))
-    : playable
-  ).slice(0, 5);
-
-  return (
-    <div>
-      <h2 className="ob-h2">
-        Find any game fast
-      </h2>
-      <p className="ob-lead">
-        The Games page has a search bar that filters as you type.
-      </p>
-
-      <div className="ob-fakesearch" aria-hidden="true">
-        <i className="fa-solid fa-magnifying-glass"></i>
-        <span>
-          {typed}
-          <span className="ob-caret" />
-        </span>
-      </div>
-
-      <div className="ob-tiles">
-        <AnimatePresence mode="popLayout">
-          {results.map((g) => (
-            <motion.div
-              key={g.name}
-              layout
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.7 }}
-              transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className="ob-tile"
-            >
-              <img src={g.image} alt="" />
-              <span>{g.name}</span>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
-
-      <ul className="ob-tips">
-        <li>
-          <kbd>/</kbd> jumps straight to the search box, <kbd>Esc</kbd> clears it.
-        </li>
-        <li>
-          <i className="fa-solid fa-star ob-gold"></i> Star your favourites and
-          they move to the top of the page.
-        </li>
-        <li>
-          Can&apos;t find one? Tap <b>Suggest a Game</b>, it&apos;s the first
-          tile.
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-function DockStep() {
+function GameBar() {
   const items = [
-    { id: "back", icon: "fa-u-turn-up-left", label: "Back" },
-    { id: "star", icon: "fa-star", label: "Star" },
-    { id: "full", icon: "fa-expand", label: "Fullscreen" },
-    { id: "hide", icon: "fa-chevron-down", label: "Hide bar" },
+    { icon: "fa-rotate-left", label: "Back" },
+    { icon: "fa-star", label: "Star" },
+    { icon: "fa-expand", label: "Fullscreen" },
+    { icon: "fa-chevron-down", label: "Hide bar" },
   ];
-  const [hover, setHover] = useState(-1);
-  const [starred, setStarred] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [note, setNote] = useState("Try it. Hover over the bar and click the buttons.");
-
-  const click = (id) => {
-    if (id === "star") {
-      setStarred((s) => !s);
-      setNote(starred ? "Unstarred." : "Starred! It will be at the top of your Games page.");
-    } else if (id === "hide") {
-      setHidden(true);
-      setNote("Bar hidden. Click the little tab to bring it back.");
-    } else if (id === "full") {
-      setNote("Fullscreen: the game fills your whole screen.");
-    } else {
-      setNote("Back takes you to the page you came from.");
-    }
-  };
-
-  const scaleFor = (i) =>
-    hover < 0 ? 1 : i === hover ? 1.55 : Math.abs(i - hover) === 1 ? 1.22 : 1;
-
   return (
-    <div>
-      <h2 className="ob-h2">
-        The bar inside every game
-      </h2>
-      <p className="ob-lead">
-        Open any game and a bar floats at the bottom. This one is a live demo.
-      </p>
-
-      <div className="ob-stage">
-        <div className="ob-fakegame">
-          <i className="fa-solid fa-gamepad-modern"></i>
-          <span>your game here</span>
-        </div>
-
-        <AnimatePresence>
-          {!hidden ? (
-            <motion.div
-              key="bar"
-              className="ob-dock"
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              onMouseLeave={() => setHover(-1)}
-            >
-              {items.map((it, i) => (
-                <motion.button
-                  key={it.id}
-                  type="button"
-                  className="ob-dock-item"
-                  animate={{ scale: scaleFor(i), y: hover === i ? -8 : 0 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                  onMouseEnter={() => setHover(i)}
-                  onFocus={() => setHover(i)}
-                  onBlur={() => setHover(-1)}
-                  onClick={() => click(it.id)}
-                  aria-label={it.label}
-                >
-                  <i
-                    className={`${
-                      it.id === "star" && !starred ? "fa-regular" : "fa-solid"
-                    } ${it.icon}`}
-                    style={{ color: it.id === "star" && starred ? "#FFD43B" : "#fff" }}
-                  ></i>
-                  {hover === i && (
-                    <span className="ob-dock-label">
-                      {it.id === "star" && starred ? "Unstar" : it.label}
-                    </span>
-                  )}
-                </motion.button>
-              ))}
-            </motion.div>
-          ) : (
-            <motion.button
-              key="tab"
-              type="button"
-              className="ob-dock-tab"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              onClick={() => {
-                setHidden(false);
-                setNote("Welcome back, bar.");
-              }}
-              aria-label="Show bar"
-            >
-              <i className="fa-solid fa-chevron-up"></i>
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
-      <p className="ob-note ob-live" aria-live="polite">
-        {note}
-      </p>
-    </div>
-  );
-}
-
-function AppsStep() {
-  const icons = [
-    "google",
-    "youtube",
-    "discord",
-    "reddit",
-    "twitch",
-    "wikipedia",
-    "canva",
-    "khanacademy",
-    "duolingo",
-    "pinterest",
-    "soundcloud",
-    "github",
-  ];
-  const sites = ["wikipedia.org", "khanacademy.org", "minecraft wiki", "canva.com"];
-  const [si, setSi] = useState(0);
-  const [typed, setTyped] = useState("");
-
-  useEffect(() => {
-    const word = sites[si % sites.length];
-    let i = 0;
-    let timer;
-    const type = () => {
-      i++;
-      setTyped(word.slice(0, i));
-      timer = setTimeout(i >= word.length ? () => setSi((n) => n + 1) : type, i >= word.length ? 1600 : 90);
-    };
-    timer = setTimeout(type, 400);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [si]);
-
-  return (
-    <div>
-      <h2 className="ob-h2">
-        Apps, sites and search
-      </h2>
-      <p className="ob-lead">
-        The Apps page has your favourites. The search button on the home page
-        opens <b>any</b> website, or searches the web if you type words.
-      </p>
-
-      <div className="ob-marquee" aria-hidden="true">
-        <div className="ob-marquee-track">
-          {[...icons, ...icons].map((n, i) => (
-            <img key={i} src={`/appicons/${n}.png`} alt="" />
-          ))}
-        </div>
-      </div>
-
-      <div className="ob-fakesearch ob-mt" aria-hidden="true">
-        <i className="fa-solid fa-globe"></i>
-        <span>
-          {typed}
-          <span className="ob-caret" />
-        </span>
-        <em>Enter</em>
-      </div>
-
-      <ul className="ob-tips">
-        <li>
-          Movies live on the <b>Movies</b> page, pick one and watch.
-        </li>
-        <li>
-          A site slow to open the first time? Give it a few seconds, the
-          connection is waking up.
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-function ChatStep() {
-  const script = [
-    { who: "Sam", text: "anyone tried Survival Race?" },
-    { who: "me", text: "yep! press space again in the air to fly" },
-    { who: "Alex", text: "no way, trying it now" },
-  ];
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    if (shown >= script.length) return;
-    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 500 : 1100);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown]);
-
-  return (
-    <div>
-      <h2 className="ob-h2">
-        Talk to everyone else
-      </h2>
-      <p className="ob-lead">
-        The chat bubble on the home page opens a live chat. Pick a name the
-        first time you join.
-      </p>
-
-      <div className="ob-chat">
-        <div className="ob-chat-head">
+    <div className="tour-bar">
+      {items.map((it) => (
+        <div key={it.label} className="tour-bar-item">
           <span>
-            <i className="fa-solid fa-message-dots"></i> Chat
+            <i className={`fa-solid ${it.icon}`}></i>
           </span>
-          <i className="fa-solid fa-expand"></i>
+          {it.label}
         </div>
-        <div className="ob-chat-body">
-          <AnimatePresence>
-            {script.slice(0, shown).map((m, i) => (
-              <motion.div
-                key={i}
-                className={`ob-msg ${m.who === "me" ? "me" : ""}`}
-                initial={{ opacity: 0, y: 12, scale: 0.92 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-              >
-                {m.who !== "me" && <b>{m.who}</b>}
-                {m.text}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      <ul className="ob-tips">
-        <li>
-          Hit the <i className="fa-solid fa-expand"></i> button for a full
-          screen chat, <kbd>Esc</kbd> to shrink it again.
-        </li>
-        <li>Keep it friendly, everyone can see what you write.</li>
-      </ul>
+      ))}
     </div>
   );
 }
 
-function DoneStep() {
-  const colors = ["#ffd43b", "#ff6b6b", "#4d7cff", "#5cf1ff", "#b36bff", "#7CFC00"];
-  const bits = useRef(
-    Array.from({ length: 26 }, (_, i) => ({
-      x: (Math.random() - 0.5) * 520,
-      y: -120 - Math.random() * 160,
-      r: Math.random() * 540 - 270,
-      c: colors[i % colors.length],
-      d: Math.random() * 0.25,
-    }))
-  );
-
-  const shortcuts = [
-    ["/", "Search games"],
-    ["Esc", "Clear search, leave fullscreen"],
-    ["Settings ⚙", "Theme, tab disguise, loading animation"],
-  ];
-
+function Done() {
   return (
-    <div className="ob-center">
-      <div className="ob-confetti" aria-hidden="true">
-        {bits.current.map((b, i) => (
-          <motion.span
-            key={i}
-            style={{ background: b.c }}
-            initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
-            animate={{ x: b.x, y: [0, b.y, 220], opacity: [1, 1, 0], rotate: b.r }}
-            transition={{ duration: 1.6, delay: b.d, ease: "easeOut" }}
-          />
-        ))}
-      </div>
-      <BlurText as="h1" className="ob-title" text="You're all set!" />
-      <p className="ob-sub">
-        <ShinyText text="That's everything. Have fun." />
-      </p>
-      <ul className="ob-shortcuts">
-        {shortcuts.map(([k, v], i) => (
-          <motion.li
-            key={k}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 + i * 0.15 }}
-          >
-            <kbd>{k}</kbd>
-            <span>{v}</span>
-          </motion.li>
-        ))}
-      </ul>
-      <p className="ob-note">
-        Want to see this again? Settings has a <b>Replay tour</b> button.
-      </p>
-    </div>
+    <ul className="tour-keys">
+      <li>
+        <kbd>/</kbd> Jump to the game search
+      </li>
+      <li>
+        <kbd>Esc</kbd> Clear the search or leave full screen
+      </li>
+      <li>
+        <kbd>
+          <i className="fa-solid fa-gear"></i>
+        </kbd>{" "}
+        Settings has your theme, disguise and this tour
+      </li>
+    </ul>
   );
 }
+
+/* ---------- the steps ---------- */
 
 const STEPS = [
-  { title: "Welcome", Component: WelcomeStep },
-  { title: "Your look", Component: LookStep },
-  { title: "Games", Component: GamesStep },
-  { title: "Game bar", Component: DockStep },
-  { title: "Apps", Component: AppsStep },
-  { title: "Chat", Component: ChatStep },
-  { title: "Ready", Component: DoneStep },
+  {
+    id: "welcome",
+    route: "/",
+    icon: "fa-solid fa-sparkles",
+    title: "Welcome to SumenSite",
+    body: "Games, apps, movies and a live chat in one place. This tour points at the real buttons so you know where everything is.",
+    extra: Stats,
+    big: true,
+  },
+  {
+    id: "search",
+    route: "/",
+    target: '[data-tour="search"]',
+    icon: "fa-solid fa-magnifying-glass",
+    title: "Open any site",
+    body: "Type a search or paste a link and press Enter. The page opens right here.",
+  },
+  {
+    id: "nav",
+    route: "/",
+    target: '[data-tour="nav"]',
+    icon: "fa-solid fa-compass",
+    title: "Find your way around",
+    body: "Home, Games, Apps and Movies live in this bar. The highlight slides to the page you are on.",
+  },
+  {
+    id: "chat",
+    route: "/",
+    target: '[data-tour="chat"]',
+    icon: "fa-solid fa-message-dots",
+    title: "Live chat",
+    body: "Pick a name and talk to everyone who is online. Use the expand button inside for full screen.",
+  },
+  {
+    id: "settings",
+    route: "/",
+    target: '[data-tour="settings"]',
+    icon: "fa-solid fa-gear",
+    title: "Make it yours",
+    body: "Settings has themes and tab disguises. Try them now, the site changes live.",
+    extra: Look,
+  },
+  {
+    id: "gsearch",
+    route: "/games",
+    target: '[data-tour="games-search"]',
+    icon: "fa-solid fa-gamepad-modern",
+    title: "Find a game fast",
+    body: "Type to filter the list. Press / to jump here from anywhere on the page, Esc to clear.",
+  },
+  {
+    id: "star",
+    route: "/games",
+    target: ".wrapper-game .base-game:nth-child(2)",
+    icon: "fa-solid fa-star",
+    title: "Star your favourites",
+    body: "Hover a game and tap its star. Starred games move to the top and show on the home page.",
+  },
+  {
+    id: "bar",
+    route: "/games",
+    icon: "fa-solid fa-sliders",
+    title: "The bar inside every game",
+    body: "Open a game and a bar floats at the bottom. Hide it if it gets in the way, a tab brings it back.",
+    extra: GameBar,
+  },
+  {
+    id: "apps",
+    route: "/apps",
+    target: ".wrapper-game .base-game:nth-child(2)",
+    icon: "fa-solid fa-grid-2",
+    title: "Apps and sites",
+    body: "Tap an app to open it. The first open can take a few seconds while the connection wakes up.",
+  },
+  {
+    id: "done",
+    route: "/apps",
+    icon: "fa-solid fa-party-horn",
+    title: "You are all set",
+    body: "That is everything. Have fun.",
+    extra: Done,
+    big: true,
+  },
 ];
 
-/* ---------------------------------------------------------------- tour */
+const LAST = STEPS.length - 1;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Polls until `test()` is truthy. Resolves false on timeout or when cancelled.
+const until = async (test, ms, cancelled) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (cancelled()) return false;
+    if (test()) return true;
+    await sleep(60);
+  }
+  return !!test();
+};
+
+/* ---------- placement maths ---------- */
+
+const GAP = 18;
+const EDGE = 12;
+const PAD = 10;
+
+function computeLayout(el, card) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const cw = card.offsetWidth;
+  const ch = card.offsetHeight;
+
+  if (!el) {
+    return {
+      hole: { x: vw / 2, y: vh / 2, w: 0, h: 0, r: 0, ring: 0 },
+      card: { x: (vw - cw) / 2, y: (vh - ch) / 2 },
+    };
+  }
+
+  const r = el.getBoundingClientRect();
+  const w = r.width + PAD * 2;
+  const h = r.height + PAD * 2;
+  const own = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 14;
+  const hole = {
+    x: r.left - PAD,
+    y: r.top - PAD,
+    w,
+    h,
+    r: Math.min(own + PAD, Math.min(w, h) / 2),
+    ring: 1,
+  };
+
+  const cx = r.left + r.width / 2;
+  const clampX = (x) => Math.max(EDGE, Math.min(vw - cw - EDGE, x));
+  const clampY = (y) => Math.max(EDGE, Math.min(vh - ch - EDGE, y));
+  let pos;
+  if (r.bottom + PAD + GAP + ch <= vh - EDGE) {
+    pos = { x: clampX(cx - cw / 2), y: r.bottom + PAD + GAP };
+  } else if (r.top - PAD - GAP - ch >= EDGE) {
+    pos = { x: clampX(cx - cw / 2), y: r.top - PAD - GAP - ch };
+  } else if (r.right + PAD + GAP + cw <= vw - EDGE) {
+    pos = { x: r.right + PAD + GAP, y: clampY(r.top + r.height / 2 - ch / 2) };
+  } else if (r.left - PAD - GAP - cw >= EDGE) {
+    pos = { x: r.left - PAD - GAP - cw, y: clampY(r.top + r.height / 2 - ch / 2) };
+  } else {
+    pos = { x: clampX(cx - cw / 2), y: vh - ch - EDGE };
+  }
+  return { hole, card: pos };
+}
+
+const keyOf = (L) =>
+  [L.hole.x, L.hole.y, L.hole.w, L.hole.h, L.card.x, L.card.y]
+    .map((n) => Math.round(n))
+    .join(",");
+
+/* ---------- the tour ---------- */
 
 function Tour({ onClose }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
   const [step, setStep] = useState(0);
-  const [dir, setDir] = useState(1);
-  const dialogRef = useRef(null);
-  const last = STEPS.length - 1;
+  const s = STEPS[step];
+
+  const rootRef = useRef(null);
+  const holeRef = useRef(null);
+  const cardRef = useRef(null);
+  const bodyRef = useRef(null);
+  const barRef = useRef(null);
+  const confettiRef = useRef(null);
+
+  const token = useRef(0);
+  const target = useRef({ el: null, selector: null });
+  const moving = useRef(false);
+  const shown = useRef(false);
+  const lastKey = useRef("");
+  const tl = useRef(null);
+
+  // While the tour is up, other page animations stay still (see utils/motion).
+  useLayoutEffect(() => {
+    document.documentElement.dataset.tour = "on";
+    return () => {
+      delete document.documentElement.dataset.tour;
+    };
+  }, []);
+
+  // Start: the spotlight is a closed hole in the middle of the screen, which is
+  // just a dark screen, and the card is hidden until the first step arrives.
+  useLayoutEffect(() => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    gsap.set(holeRef.current, { x: vw / 2, y: vh / 2, width: 0, height: 0, "--ring": 0 });
+    gsap.set(cardRef.current, { autoAlpha: 0, scale: 0.92, x: vw / 2, y: vh / 2 });
+    gsap.from(rootRef.current, { autoAlpha: 0, duration: D(0.35) });
+  }, []);
+
+  // Glide the spotlight and the card to wherever this step points.
+  const moveTo = useCallback((el, first) => {
+    const hole = holeRef.current;
+    const card = cardRef.current;
+    if (!hole || !card) return;
+    const L = computeLayout(el, card);
+    lastKey.current = keyOf(L);
+    tl.current?.kill();
+    moving.current = true;
+
+    const t = gsap.timeline({
+      onComplete: () => {
+        moving.current = false;
+      },
+    });
+    tl.current = t;
+
+    if (first || !shown.current) {
+      // appear: place the card first, then let it pop in
+      gsap.set(card, { x: L.card.x, y: L.card.y });
+      t.to(card, { autoAlpha: 1, scale: 1, duration: D(0.55), ease: "back.out(1.5)" }, 0.1);
+      t.to(
+        hole,
+        {
+          x: L.hole.x,
+          y: L.hole.y,
+          width: L.hole.w,
+          height: L.hole.h,
+          borderRadius: L.hole.r,
+          "--ring": L.hole.ring,
+          duration: D(0.8),
+          ease: "power3.inOut",
+        },
+        0
+      );
+      shown.current = true;
+      return;
+    }
+
+    t.to(
+      hole,
+      {
+        x: L.hole.x,
+        y: L.hole.y,
+        width: L.hole.w,
+        height: L.hole.h,
+        borderRadius: L.hole.r,
+        "--ring": L.hole.ring,
+        duration: D(0.85),
+        ease: "power3.inOut",
+      },
+      0
+    ).to(card, { x: L.card.x, y: L.card.y, duration: D(0.85), ease: "power3.inOut" }, 0.07);
+  }, []);
+
+  // Go to a step: change page if needed, wait for the target, then move.
+  useEffect(() => {
+    const my = ++token.current;
+    const cancelled = () => token.current !== my;
+    const hole = holeRef.current;
+    const card = cardRef.current;
+
+    (async () => {
+      if (s.route && s.route !== window.location.pathname) {
+        // leave: card shrinks away, spotlight closes to the middle
+        shown.current = false;
+        tl.current?.kill();
+        moving.current = true;
+        gsap.to(card, { autoAlpha: 0, scale: 0.94, duration: D(0.25) });
+        gsap.to(hole, {
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          width: 0,
+          height: 0,
+          "--ring": 0,
+          duration: D(0.45),
+          ease: "power3.in",
+        });
+        navigate(s.route);
+        await until(
+          () =>
+            window.location.pathname === s.route &&
+            !document.querySelector(".loading-screen"),
+          10000,
+          cancelled
+        );
+        if (cancelled()) return;
+        await sleep(250);
+      }
+
+      let el = null;
+      if (s.target) {
+        await until(() => document.querySelector(s.target), 4000, cancelled);
+        el = document.querySelector(s.target);
+        el?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      }
+      if (cancelled()) return;
+      target.current = { el, selector: s.target || null };
+      moveTo(el, !shown.current);
+    })();
+
+    return () => {
+      token.current++;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  // Content swap + progress bar + card focus, on every step.
+  useLayoutEffect(() => {
+    const kids = bodyRef.current?.children;
+    if (kids?.length) {
+      gsap.fromTo(
+        kids,
+        { y: 14, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: D(0.45),
+          stagger: D(0.07),
+          delay: D(0.22),
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+        }
+      );
+    }
+    gsap.to(barRef.current, {
+      scaleX: (step + 1) / STEPS.length,
+      duration: D(0.7),
+      ease: "power3.out",
+    });
+    cardRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // The finale throws confetti.
+  useEffect(() => {
+    if (step !== LAST || reduced()) return;
+    const bits = confettiRef.current?.children;
+    if (!bits) return;
+    const colors = ["var(--text)", "var(--light)", "#ffd43b", "#ffffff", "#ff6b6b"];
+    gsap.set(bits, {
+      x: 0,
+      y: 0,
+      autoAlpha: 1,
+      rotation: () => gsap.utils.random(0, 360),
+      backgroundColor: () => gsap.utils.random(colors),
+    });
+    gsap.to(bits, {
+      x: () => gsap.utils.random(-260, 260),
+      y: () => gsap.utils.random(-220, 120),
+      rotation: () => gsap.utils.random(-540, 540),
+      duration: () => gsap.utils.random(1.1, 1.9),
+      ease: "power3.out",
+      delay: 0.6,
+    });
+    gsap.to(bits, {
+      autoAlpha: 0,
+      y: "+=140",
+      duration: 0.9,
+      delay: 1.5,
+      ease: "power1.in",
+    });
+  }, [step]);
+
+  // Keep the spotlight glued to its target if the page scrolls, resizes or
+  // the layout settles after the step arrived.
+  useEffect(() => {
+    const tick = () => {
+      if (moving.current || !shown.current) return;
+      const card = cardRef.current;
+      const hole = holeRef.current;
+      if (!card || !hole) return;
+      let { el, selector } = target.current;
+      if (selector && (!el || !el.isConnected)) {
+        el = document.querySelector(selector);
+        target.current.el = el;
+      }
+      const L = computeLayout(el, card);
+      const k = keyOf(L);
+      if (k === lastKey.current) return;
+      lastKey.current = k;
+      gsap.set(hole, {
+        x: L.hole.x,
+        y: L.hole.y,
+        width: L.hole.w,
+        height: L.hole.h,
+        borderRadius: L.hole.r,
+      });
+      gsap.set(card, { x: L.card.x, y: L.card.y });
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, []);
 
   const go = useCallback(
-    (to) => {
-      const next = Math.max(0, Math.min(last, to));
-      setDir(next >= step ? 1 : -1);
-      setStep(next);
-    },
-    [last, step]
+    (delta) => setStep((cur) => Math.max(0, Math.min(LAST, cur + delta))),
+    []
   );
 
+  const finish = useCallback(
+    (to) => {
+      token.current++;
+      tl.current?.kill();
+      gsap.to(holeRef.current, {
+        width: 0,
+        height: 0,
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+        duration: D(0.4),
+        ease: "power3.in",
+      });
+      gsap.to(cardRef.current, { autoAlpha: 0, scale: 0.92, duration: D(0.25) });
+      gsap.to(rootRef.current, {
+        autoAlpha: 0,
+        duration: D(0.35),
+        delay: D(0.15),
+        onComplete: () => onClose(to),
+      });
+    },
+    [onClose]
+  );
+
+  // Keyboard: arrows move, Esc leaves. Captured so the page underneath
+  // never sees these keys while the tour is open.
   useEffect(() => {
-    dialogRef.current?.focus();
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        onClose();
+        finish();
       } else if (e.key === "ArrowRight") {
-        go(step + 1);
+        e.stopPropagation();
+        setStep((c) => Math.min(LAST, c + 1));
       } else if (e.key === "ArrowLeft") {
-        go(step - 1);
+        e.stopPropagation();
+        setStep((c) => Math.max(0, c - 1));
       } else if (e.key === "/") {
         e.stopPropagation();
       }
     };
-    // capture so page shortcuts (like "/") don't fire underneath the tour
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [go, step, onClose]);
+  }, [finish]);
 
-  const { Component } = STEPS[step];
+  const Extra = s.extra;
+  const last = step === LAST;
 
   return (
     <div
-      className="ob-overlay"
+      className="tour"
+      ref={rootRef}
       role="dialog"
       aria-modal="true"
       aria-label="SumenSite tour"
-      ref={dialogRef}
-      tabIndex={-1}
     >
-      <ClickSpark>
-        <motion.div
-          className="ob-shell"
-          initial={{ opacity: 0, scale: 0.94, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 26 }}
-        >
-          <button type="button" className="ob-skip" onClick={() => onClose()}>
-            Skip tour
+      <div className="tour-hole" ref={holeRef} aria-hidden="true" />
+
+      <div
+        className={`tour-card glass ${s.big ? "big" : ""}`}
+        ref={cardRef}
+        tabIndex={-1}
+        data-path={pathname}
+      >
+        <div className="tour-confetti" ref={confettiRef} aria-hidden="true">
+          {Array.from({ length: 44 }, (_, i) => (
+            <span key={i} />
+          ))}
+        </div>
+
+        <button type="button" className="tour-x" onClick={() => finish()} aria-label="Skip tour">
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+
+        <div className="tour-body" ref={bodyRef} key={s.id}>
+          <span className="tour-icon">
+            <i className={s.icon}></i>
+          </span>
+          <h2 className="tour-title">{s.title}</h2>
+          <p className="tour-text">{s.body}</p>
+          {Extra && <Extra />}
+        </div>
+
+        <div className="tour-progress" aria-hidden="true">
+          <span ref={barRef} />
+        </div>
+
+        <div className="tour-nav">
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={() => go(-1)}
+            disabled={step === 0}
+          >
+            <i className="fa-solid fa-arrow-left"></i> Back
           </button>
-
-          <ol className="ob-stepper" aria-label="Progress">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={i < step ? "done" : i === step ? "now" : ""}>
-                <button
-                  type="button"
-                  onClick={() => go(i)}
-                  aria-label={`Go to ${s.title}`}
-                  aria-current={i === step ? "step" : undefined}
-                >
-                  {i < step ? <i className="fa-solid fa-check"></i> : i + 1}
-                </button>
-                {i < STEPS.length - 1 && (
-                  <span className="ob-line">
-                    <motion.span
-                      initial={false}
-                      animate={{ width: i < step ? "100%" : "0%" }}
-                      transition={{ duration: 0.35 }}
-                    />
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-
-          <SpotlightCard className="ob-card" spotlightColor="rgba(255,255,255,0.10)">
-            <div className="ob-content">
-              <AnimatePresence mode="wait" custom={dir} initial={false}>
-                <motion.div
-                  key={step}
-                  custom={dir}
-                  initial={{ opacity: 0, x: 50 * dir, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, x: -50 * dir, filter: "blur(6px)" }}
-                  transition={{ duration: 0.28 }}
-                >
-                  <Component />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </SpotlightCard>
-
-          <div className="ob-nav">
-            <button
-              type="button"
-              className="ob-btn ghost"
-              onClick={() => go(step - 1)}
-              disabled={step === 0}
-            >
-              Back
-            </button>
-            <span className="ob-count">
-              {step + 1} / {STEPS.length}
-            </span>
-            {step < last ? (
-              <button type="button" className="ob-btn" onClick={() => go(step + 1)}>
-                {step === 0 ? "Start the tour" : "Next"}
-                <i className="fa-solid fa-arrow-right"></i>
+          <span className="tour-count">
+            {step + 1} / {STEPS.length}
+          </span>
+          {last ? (
+            <span className="tour-final">
+              <button type="button" className="btn ghost small" onClick={() => finish()}>
+                Stay here
               </button>
-            ) : (
-              <span className="ob-final">
-                <button
-                  type="button"
-                  className="ob-btn ghost"
-                  onClick={() => onClose()}
-                >
-                  Stay here
-                </button>
-                <button
-                  type="button"
-                  className="ob-btn"
-                  onClick={() => onClose("/games")}
-                >
-                  Take me to the games
-                  <i className="fa-solid fa-gamepad-modern"></i>
-                </button>
-              </span>
-            )}
-          </div>
-        </motion.div>
-      </ClickSpark>
+              <button type="button" className="btn small" onClick={() => finish("/games")}>
+                <i className="fa-solid fa-gamepad-modern"></i> Games
+              </button>
+            </span>
+          ) : (
+            <button type="button" className="btn small" onClick={() => go(1)}>
+              {step === 0 ? "Start" : "Next"} <i className="fa-solid fa-arrow-right"></i>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ---------------------------------------------------------------- gate */
+/* ---------- when the tour opens ---------- */
 
-// Shows the tour once, on a visitor's first visit, and again on request.
 export default function TourGate() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const askedThisVisit = useRef(false);
 
-  const inFrame = window.self !== window.top;
-  const onTourPage = TOUR_PAGES.includes(pathname);
-
+  // First visit: open once the loading screen is gone and the page has settled.
   useEffect(() => {
-    if (inFrame || !onTourPage || askedThisVisit.current || tourDone()) return;
-    // let the page's own loading screen finish first
-    const t = setTimeout(() => {
-      askedThisVisit.current = true;
-      setOpen(true);
-    }, 2400);
-    return () => clearTimeout(t);
-  }, [inFrame, onTourPage]);
+    if (open || isDone()) return;
+    if (window.self !== window.top) return; // not inside the chat iframe
+    if (!TOUR_PAGES.includes(pathname)) return;
 
-  useEffect(() => {
-    const replay = () => {
-      if (!inFrame) setOpen(true);
+    let cancelled = false;
+    let timer;
+    const poll = setInterval(() => {
+      if (document.querySelector(".loading-screen")) return;
+      clearInterval(poll);
+      timer = setTimeout(() => {
+        if (!cancelled) setOpen(true);
+      }, 1800);
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+      clearTimeout(timer);
     };
+  }, [pathname, open]);
+
+  // Replay from the home page or Settings.
+  useEffect(() => {
+    const replay = () => setOpen(true);
     window.addEventListener(TOUR_EVENT, replay);
     return () => window.removeEventListener(TOUR_EVENT, replay);
-  }, [inFrame]);
+  }, []);
 
   const close = useCallback(
     (to) => {
       markDone();
-      askedThisVisit.current = true;
       setOpen(false);
       if (typeof to === "string") navigate(to);
     },
     [navigate]
   );
 
-  if (!open || !onTourPage) return null;
-  return <Tour onClose={close} />;
+  return open ? <Tour onClose={close} /> : null;
 }
