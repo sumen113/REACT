@@ -372,10 +372,26 @@ html[data-motion="off"] *::after {
   z-index: 1;
   overflow-y: auto;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   text-align: center;
-  padding: calc(var(--header-h) + clamp(2rem, 11vh, 6rem)) clamp(1.25rem, 4vw, 3rem) 8rem;
+  padding: calc(var(--header-h) + 2rem) clamp(1.25rem, 4vw, 3rem) 7rem;
+}
+
+/* Hero on the left, recently played on the right (stacked on narrow screens). */
+.home-inner {
+  margin: auto;
+  width: 100%;
+  max-width: var(--page-w);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 7rem);
+}
+
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .home-title {
@@ -392,13 +408,17 @@ html[data-motion="off"] *::after {
 }
 
 .home-search {
-  margin-top: 2.6rem;
-  width: min(100%, 44rem);
+  margin-top: 2.2rem;
+  width: 100%;
 }
 
 .home-recent {
-  width: min(100%, 52rem);
-  margin-top: clamp(3rem, 9vh, 5rem);
+  width: 100%;
+  text-align: left;
+}
+
+.home .home-recent h2 {
+  justify-content: flex-start;
 }
 
 .home-recent h2,
@@ -427,16 +447,14 @@ html[data-motion="off"] *::after {
 }
 
 .star-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.1rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
 }
 
 .star-row a {
-  width: 5.4rem;
-  height: 5.4rem;
-  border-radius: 20px;
+  aspect-ratio: 1;
+  border-radius: 22px;
   overflow: hidden;
   background: var(--light);
   border: 1px solid var(--line);
@@ -638,6 +656,7 @@ html[data-motion="off"] *::after {
 
 /* ===== Chat launcher on the home page ===== */
 .chatb {
+  box-sizing: border-box;
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
@@ -657,6 +676,10 @@ html[data-motion="off"] *::after {
 
 .chatb:hover {
   transform: translateY(-3px);
+}
+
+.chatb.flipping {
+  transition: none !important;
 }
 
 .chatb.active {
@@ -885,6 +908,24 @@ html[data-motion="off"] *::after {
   .wrapper-game {
     grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     gap: 1.4rem 1rem;
+  }
+}
+
+@media (max-width: 1000px) {
+  .home-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    max-width: 40rem;
+  }
+  .home-hero {
+    align-items: center;
+    text-align: center;
+  }
+  .home-recent {
+    text-align: center;
+  }
+  .home-recent h2 {
+    justify-content: center;
   }
 }
 
