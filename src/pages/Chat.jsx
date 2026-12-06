@@ -152,12 +152,12 @@ export default function Chat() {
   const claimUsername = async () => {
     const rawName = usernameInput.trim().slice(0, 20);
     const finalName =
-      rawName || `Guest${Math.floor(1000 + Math.random() * 9000)}`;
+      rawName || `guest${Math.floor(1000 + Math.random() * 9000)}`;
     const key = finalName.toLowerCase();
 
     // Firebase keys can't contain . $ # [ ] /
     if (/[.$#[\]/]/.test(key)) {
-      setNameError("Names can't contain . $ # [ ] /");
+      setNameError("names cant have . $ # [ ] /");
       return;
     }
 
@@ -168,14 +168,14 @@ export default function Chat() {
       );
 
       if (!result.committed) {
-        setNameError("That name is taken, try another.");
+        setNameError("that name is taken, try another one");
         return;
       }
 
       setUsername(finalName);
       localStorage.setItem("chat_username", finalName);
     } catch {
-      setNameError("Couldn't reach the chat. Check your connection.");
+      setNameError("cant reach the chat rn, check your wifi");
     }
   };
 
@@ -212,10 +212,10 @@ export default function Chat() {
         {!username && <div className="blur-background" />}
         {!username && (
           <div id="username-container">
-            <h3>Pick a name</h3>
+            <h3>pick a name</h3>
             <input
               type="text"
-              placeholder="Name (or leave blank)"
+              placeholder="name (or leave it blank)"
               maxLength={20}
               value={usernameInput}
               onChange={(e) => {
@@ -254,7 +254,7 @@ export default function Chat() {
         <div className="chat-body">
           <ul id="messages" ref={listRef} onScroll={handleScroll}>
             {messages.length === 0 && (
-              <li className="chat-empty">No messages yet. Say hi!</li>
+              <li className="chat-empty">no messages yet, say hi</li>
             )}
             {messages.map((msg) => {
               const mine = msg.username === username;
@@ -294,7 +294,7 @@ export default function Chat() {
           <form id="message-form" onSubmit={sendMessage}>
             <input
               autoComplete="off"
-              placeholder="Message..."
+              placeholder="message..."
               maxLength={MAX_LENGTH}
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}

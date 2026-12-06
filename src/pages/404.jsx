@@ -101,8 +101,7 @@ const Error = () => {
       <main className="lost">
         <h1>404</h1>
         <p>
-          There&rsquo;s nothing at this address. It might have moved, or the
-          link has a typo.
+          theres nothing here. it moved or the link is wrong.
         </p>
         <a className="btn" href="/">
           <i className="fa-solid fa-house"></i>

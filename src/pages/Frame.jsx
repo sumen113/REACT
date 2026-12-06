@@ -123,12 +123,12 @@ const Frame = () => {
 
   const handleStar = () => {
     if (!game) {
-      showToast("Only games from the Games page can be starred");
+      showToast("you can only star games from the games page");
       return;
     }
     const nowStarred = toggleStarred(game.name);
     setIsStarred(nowStarred);
-    showToast(nowStarred ? `Starred ${game.name}` : `Unstarred ${game.name}`);
+    showToast(nowStarred ? `starred ${game.name}` : `unstarred ${game.name}`);
   };
 
   // ===== HIDE / SHOW THE BAR =====
@@ -358,10 +358,9 @@ const Frame = () => {
       {failed && (
         <div className="proxy-fail" role="alert">
           <i className="fa-solid fa-triangle-exclamation"></i>
-          <h2>This one didn't load</h2>
+          <h2>this one didnt load</h2>
           <p>
-            The proxy didn't answer after a few tries. It may be waking up, so
-            give it a moment and try again.
+            the proxy didnt answer after a few tries. it might be waking up, give it a sec and try again.
           </p>
           <div className="proxy-fail-actions">
             <button type="button" className="btn" onClick={retry}>

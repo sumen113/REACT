@@ -1143,3 +1143,8 @@ html[data-motion="off"] .marquee-view {
   ) {
   box-sizing: border-box;
 }
+
+/* everything is lowercase, on purpose */
+html, body, button, input, textarea, select, ::placeholder {
+  text-transform: lowercase;
+}

@@ -163,7 +163,7 @@ const Settings = () => {
   const openBlank = () => {
     const w = window.open("about:blank", "_blank");
     if (!w) {
-      showToast("Pop-up blocked. Allow pop-ups for this site.");
+      showToast("popup got blocked, allow popups for this site");
       return;
     }
     const active = CLOAKS.find((c) => c.id === cloak);
@@ -246,7 +246,7 @@ const Settings = () => {
           <PageHead
             title="Settings"
             icon="fa-solid fa-gear"
-            note="Saved on this device"
+            note="saved on this device"
             noteIcon="fa-solid fa-floppy-disk"
           />
 
@@ -278,22 +278,22 @@ const Settings = () => {
               <h2>
                 <i className="fa-solid fa-sliders"></i> Display
               </h2>
-              <Row title="Background particles" hint="The floating dots behind every page.">
+              <Row title="floating dots" hint="the dots floating behind every page">
                 <Switch
                   on={prefs.particles}
-                  label="Background particles"
+                  label="floating dots"
                   onChange={(v) => setPref({ particles: v })}
                 />
               </Row>
-              <Row title="Animations" hint="Page entrances and hover effects.">
+              <Row title="Animations" hint="stuff moving when pages open and when you hover">
                 <Switch
                   on={prefs.motion}
                   label="Animations"
                   onChange={(v) => setPref({ motion: v })}
                 />
               </Row>
-              <Row title="Game tile size" hint="How big covers are on Games and Apps.">
-                <div className="seg" role="radiogroup" aria-label="Game tile size">
+              <Row title="tile size" hint="how big the game and app pics are">
+                <div className="seg" role="radiogroup" aria-label="tile size">
                   {TILE_SIZES.map((t) => (
                     <button
                       key={t.id}
@@ -340,7 +340,7 @@ const Settings = () => {
               <h2>
                 <i className="fa-solid fa-mask"></i> Tab disguise
               </h2>
-              <p className="set-hint">What the browser tab says and shows.</p>
+              <p className="set-hint">what the tab says and looks like</p>
               <div className="cloak-list" role="radiogroup" aria-label="Tab disguise">
                 {CLOAKS.map((c) => (
                   <button
@@ -365,7 +365,7 @@ const Settings = () => {
               </h2>
               <Row
                 title="Panic key"
-                hint="One key jumps to a safe site (not while inside a game)."
+                hint="one key sends you to a safe site (not while youre in a game)"
               >
                 <Switch
                   on={prefs.panicOn}
@@ -373,7 +373,7 @@ const Settings = () => {
                   onChange={(v) => setPref({ panicOn: v })}
                 />
               </Row>
-              <Row title="Key" hint={capturing ? "Press any key, or Esc to cancel." : "Click, then press the key you want."}>
+              <Row title="Key" hint={capturing ? "press any key, esc to cancel" : "click, then press the key you want"}>
                 <button
                   type="button"
                   className={`keycap ${capturing ? "listening" : ""}`}
@@ -396,7 +396,7 @@ const Settings = () => {
                   ))}
                 </select>
               </Row>
-              <Row title="about:blank" hint="Opens the site inside a blank tab, so the address bar shows nothing.">
+              <Row title="about:blank" hint="opens the site in a blank tab so the address bar shows nothing">
                 <button type="button" className="btn small ghost" onClick={openBlank}>
                   <i className="fa-solid fa-arrow-up-right-from-square"></i> Open
                 </button>
@@ -405,7 +405,7 @@ const Settings = () => {
 
             <section className="set-block glass">
               <h2>
-                <i className="fa-solid fa-database"></i> Data and help
+                <i className="fa-solid fa-database"></i> data
               </h2>
               <Row title="Recently played" hint={`${recentCount} saved on this device`}>
                 <button
@@ -427,7 +427,7 @@ const Settings = () => {
                   <i className="fa-solid fa-star"></i> Clear
                 </button>
               </Row>
-              <Row title="Everything" hint="Theme, disguise, loader, display and the lists above.">
+              <Row title="Everything" hint="theme, disguise, loader, display and the lists above">
                 <button
                   type="button"
                   className={`btn small ghost danger ${armed ? "armed" : ""}`}
@@ -437,7 +437,7 @@ const Settings = () => {
                   {armed ? "Click to confirm" : "Reset all"}
                 </button>
               </Row>
-              <Row title="First-visit tour" hint="Walk through SumenSite again.">
+              <Row title="the tour" hint="run through sumensite again">
                 <button
                   type="button"
                   className="btn small"
