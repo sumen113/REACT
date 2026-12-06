@@ -834,6 +834,45 @@ html[data-motion="off"] *::after {
   transform: translateX(-50%);
 }
 
+.proxy-fail {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.proxy-fail > i {
+  font-size: 2.6rem;
+  color: var(--text);
+}
+
+.proxy-fail h2 {
+  margin: 0;
+}
+
+.proxy-fail p {
+  margin: 0;
+  max-width: 28rem;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.proxy-fail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+}
+
 .dock-reopen {
   position: fixed;
   bottom: 0;
