@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-const PROXY_BASE = "https://ashamed-lucilia-ffsdsefe-ef618c65.koyeb.app/#";
+import { PROXY_BASE } from "../utils/proxy";
 
 const getValidUrl = (input) => {
   const text = (input || "").trim();

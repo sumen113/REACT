@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { doc, getDoc, updateDoc, increment } from "firebase/firestore";
-import { db } from "./Firebase";
 import { getTodayResetUTC } from "./GetResetTime";
 
 export default function useGlobalDailyCounter() {
@@ -11,6 +9,11 @@ export default function useGlobalDailyCounter() {
 
     const run = async () => {
       try {
+        // Firebase is big, so it loads after the page is up instead of with it
+        const [{ doc, getDoc, updateDoc, increment }, { db }] = await Promise.all([
+          import("firebase/firestore"),
+          import("./Firebase"),
+        ]);
         const ref = doc(db, "counters", "viewsToday");
         const snap = await getDoc(ref);
 

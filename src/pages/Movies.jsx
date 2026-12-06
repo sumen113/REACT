@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect } from "react";
 import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
+import { proxyUrl, PROXY_IFRAME_ALLOW } from "../utils/proxy";
 import Navbar from "../components/Navbar";
 
 const Movies = () => {
@@ -100,9 +101,9 @@ const Movies = () => {
       />
       <Navbar />
       <iframe
-        src={
-          "https://ashamed-lucilia-ffsdsefe-ef618c65.koyeb.app/#s-movies1.vercel.app/"
-        }
+        src={proxyUrl("s-movies1.vercel.app/")}
+        allow={PROXY_IFRAME_ALLOW}
+        allowFullScreen
         title="Fullscreen Iframe"
         className="al-fullscreen-iframe"
       />
