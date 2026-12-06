@@ -844,4 +844,83 @@ export const GAMES = [
     link: "/play/gn/index.html?f=17-fix2.html",
     star: true,
   },
+  // Added from the suggestion list
+  {
+    name: "Granny",
+    image: "/gameicons/gn-granny.jpg",
+    link: "/play/gn/index.html?f=90-fix3.html",
+    star: true,
+  },
+  {
+    name: "Granny 2",
+    image: "/gameicons/gn-granny-2.jpg",
+    link: "/play/gn/index.html?f=125-fix2.html",
+    star: true,
+  },
+  {
+    name: "Granny 3",
+    image: "/gameicons/gn-granny-3.jpg",
+    link: "/play/gn/index.html?f=852.html",
+    star: true,
+  },
+  {
+    name: "Five Nights at Freddy's",
+    image: "/gameicons/gn-fnaf.jpg",
+    link: "/play/gn/index.html?f=38-fix2.html",
+    star: true,
+  },
+  {
+    name: "Five Nights at Freddy's 2",
+    image: "/gameicons/gn-fnaf-2.jpg",
+    link: "/play/gn/index.html?f=39-fix2.html",
+    star: true,
+  },
+  {
+    name: "Five Nights at Freddy's 3",
+    image: "/gameicons/gn-fnaf-3.jpg",
+    link: "/play/gn/index.html?f=40-fix2.html",
+    star: true,
+  },
+  {
+    name: "Five Nights at Freddy's 4",
+    image: "/gameicons/gn-fnaf-4.jpg",
+    link: "/play/gn/index.html?f=41-fix2.html",
+    star: true,
+  },
+  {
+    name: "We Become What We Behold",
+    image: "/gameicons/gn-we-become-what-we-behold.jpg",
+    link: "/play/gn/index.html?f=671-fix2.html",
+    star: true,
+  },
+  {
+    name: "Shell Shockers",
+    image: "/gameicons/shellshockers.jpg",
+    link: "https://shellshock.io",
+    star: true,
+  },
+  {
+    name: "2v2.io",
+    image: "/gameicons/2v2io.jpg",
+    link: "https://www.crazygames.com/game/2v2-io",
+    star: true,
+  },
+  {
+    name: "Monkey Mart",
+    image: "/gameicons/monkeymart.jpg",
+    link: "https://poki.com/en/g/monkey-mart",
+    star: true,
+  },
+  {
+    name: "Idle Game Dev",
+    image: "/gameicons/idlegamedev.jpg",
+    link: "https://www.crazygames.com/game/idle-game-dev-simulator",
+    star: true,
+  },
+  {
+    name: "Google Doodle Games",
+    image: "/gameicons/googledoodles.jpg",
+    link: "https://www.google.com/doodles",
+    star: true,
+  },
 ];

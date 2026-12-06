@@ -223,6 +223,12 @@ const Apps = () => {
       link: "https://github.com",
       star: true,
     },
+    {
+      name: "Snapchat",
+      image: "/appicons/snapchat.png",
+      link: "https://web.snapchat.com",
+      star: true,
+    },
   ];
 
   const starredFromCookie = (() => {
