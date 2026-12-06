@@ -372,8 +372,9 @@ html[data-motion="off"] *::after {
   z-index: 1;
   overflow-y: auto;
   display: flex;
+  flex-direction: column;
   text-align: center;
-  padding: calc(var(--header-h) + 2rem) clamp(1.25rem, 4vw, 3rem) 7rem;
+  padding: calc(var(--header-h) + 1rem) clamp(1.25rem, 4vw, 3rem) 1.6rem;
 }
 
 /* Hero on the left, recently played on the right (stacked on narrow screens). */
@@ -382,9 +383,10 @@ html[data-motion="off"] *::after {
   width: 100%;
   max-width: var(--page-w);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2rem, 6vw, 7rem);
+  gap: clamp(2rem, 5vw, 6rem);
+  padding: 1.5rem 0 2.5rem;
 }
 
 .home-hero {
@@ -397,8 +399,8 @@ html[data-motion="off"] *::after {
 .home-title {
   margin: 0;
   font-weight: 700;
-  font-size: clamp(2.6rem, 7.5vw, 6rem);
-  line-height: 1.05;
+  font-size: clamp(2.8rem, 8.6vw, 8.4rem);
+  line-height: 1;
   letter-spacing: -0.015em;
   color: var(--text);
 }
@@ -410,11 +412,21 @@ html[data-motion="off"] *::after {
 .home-search {
   margin-top: 2.2rem;
   width: 100%;
+  padding-block: 0.55rem;
+}
+
+.home-search input {
+  height: 3rem;
+  font-size: 1.2rem;
 }
 
 .home-recent {
   width: 100%;
   text-align: left;
+}
+
+.home-recent p {
+  margin: 0 0 1.1rem;
 }
 
 .home .home-recent h2 {
@@ -449,7 +461,104 @@ html[data-motion="off"] *::after {
 .star-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 1.4rem;
+}
+
+.star-row .slot-empty {
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--line);
+  border-radius: 22px;
+  color: var(--text);
+  font-size: 1.5rem;
+  opacity: 0.7;
+  text-decoration: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.star-row .slot-empty:hover,
+.star-row .slot-empty:focus-visible {
+  opacity: 1;
+  transform: translateY(-4px);
+  border-color: var(--text);
+}
+
+/* Strip of covers along the bottom of the home page */
+.home-marquee {
+  flex: none;
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.marquee-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.marquee-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.marquee-head h2 i {
+  color: var(--text);
+}
+
+.marquee-head .link-btn {
+  margin-top: 0;
+}
+
+.marquee-view {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+html[data-motion="off"] .marquee-view {
+  overflow-x: auto;
+}
+
+.marquee-track {
+  display: flex;
+  gap: 1.1rem;
+  width: max-content;
+  padding-right: 1.1rem;
+}
+
+.marquee-track a {
+  flex: none;
+  width: 7.2rem;
+  height: 7.2rem;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--light);
+  transition: transform 0.2s ease;
+}
+
+.marquee-track a:hover,
+.marquee-track a:focus-visible {
+  transform: translateY(-5px);
+}
+
+.marquee-track img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .star-row a {
@@ -943,6 +1052,7 @@ html[data-motion="off"] *::after {
     grid-template-columns: minmax(0, 1fr);
     gap: 3rem;
     max-width: 40rem;
+    padding: 1.5rem 0 2rem;
   }
   .home-hero {
     align-items: center;
