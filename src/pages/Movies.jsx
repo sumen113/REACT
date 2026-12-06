@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect } from "react";
 import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
-import { proxyUrl, PROXY_IFRAME_ALLOW } from "../utils/proxy";
+import { proxyUrl, isProxyMessage, PROXY_IFRAME_ALLOW } from "../utils/proxy";
 import Navbar from "../components/Navbar";
 
 const Movies = () => {
@@ -74,16 +74,34 @@ const Movies = () => {
     link.href = activeCloak.favicon;
   }, [cloak]);
 
+  // The movies page is its own site (S-Movies). It takes the colour theme
+  // and animation setting from here so it looks like the rest of SumenSite.
+  const [src] = useState(() => {
+    const motion = document.documentElement.dataset.motion === "off" ? "off" : "on";
+    return proxyUrl(`s-movies1.vercel.app/?theme=${encodeURIComponent(theme)}&motion=${motion}`);
+  });
+
+  // Hide the loader as soon as the proxy says the page is up (never wait
+  // longer than 6 s, and never flash it away in under 0.9 s).
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const handleLoad = () => {
-      setTimeout(() => setLoading(false), 7000);
+    const started = Date.now();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setTimeout(() => setLoading(false), Math.max(900 - (Date.now() - started), 0));
     };
-
-    if (document.readyState === "complete") handleLoad();
-    else window.addEventListener("load", handleLoad);
-
-    return () => window.removeEventListener("load", handleLoad);
+    const onMessage = (e) => {
+      if (isProxyMessage(e) && (e.data.status === "loaded" || e.data.status === "error")) finish();
+    };
+    window.addEventListener("message", onMessage);
+    const cap = setTimeout(finish, 6000);
+    return () => {
+      done = true;
+      clearTimeout(cap);
+      window.removeEventListener("message", onMessage);
+    };
   }, []);
 
   return (
@@ -101,10 +119,10 @@ const Movies = () => {
       />
       <Navbar />
       <iframe
-        src={proxyUrl("s-movies1.vercel.app/")}
+        src={src}
         allow={PROXY_IFRAME_ALLOW}
         allowFullScreen
-        title="Fullscreen Iframe"
+        title="Movies"
         className="al-fullscreen-iframe"
       />
     </div>
