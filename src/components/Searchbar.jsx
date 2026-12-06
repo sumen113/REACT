@@ -46,7 +46,7 @@ const SearchBar = ({ setIframeSrc }) => {
       <i className="fa-solid fa-magnifying-glass"></i>
       <input
         type="text"
-        placeholder="Search or paste a link"
+        placeholder="search or paste a link"
         aria-label="Search or paste a link"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

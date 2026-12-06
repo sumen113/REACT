@@ -182,7 +182,7 @@ const Games = () => {
                   e.currentTarget.blur();
                 }
               }}
-              placeholder="Search games   ( / )"
+              placeholder="search games   ( / )"
               aria-label="Search games"
               autoComplete="off"
               spellCheck="false"
@@ -207,9 +207,9 @@ const Games = () => {
           <Select select={visibleGames} onStarClick={toggleStar} />
         ) : (
           <div className="games-empty">
-            <p>No game called &ldquo;{query}&rdquo;.</p>
+            <p>no game called &ldquo;{query}&rdquo;.</p>
             <a href="https://tally.so/r/yPJDzx" target="_blank" rel="noopener noreferrer">
-              Suggest it
+              suggest it
             </a>
           </div>
         )}

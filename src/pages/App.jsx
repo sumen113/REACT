@@ -317,7 +317,7 @@ const App = () => {
           <h2>
             <i className="fa-solid fa-clock-rotate-left"></i> Recently played
           </h2>
-          {recent.length === 0 && <p>you haven't used a single game/app yet</p>}
+          {recent.length === 0 && <p>you havent played anything yet</p>}
           <div className="star-row">
             {Array.from({ length: 8 }, (_, i) => {
               const r = recent[i];

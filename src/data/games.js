@@ -691,7 +691,7 @@ export const GAMES = [
   {
     name: "Survival Race",
     image: "/gameicons/gn-survival-race.jpg",
-    link: "/play/gn/index.html?f=122-fix2.html",
+    link: "https://www.onlinegames.io/survival-race/",
     star: true,
   },
   {
