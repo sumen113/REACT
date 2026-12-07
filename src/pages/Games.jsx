@@ -7,6 +7,7 @@ import Select from "../components/Selector";
 import PageHead from "../components/PageHead";
 import { GAMES } from "../data/games";
 import { getStarred, saveStarred } from "../utils/starred";
+import { useCloak } from "../utils/cloak";
 
 const Games = () => {
   const getCookie = (name) => {
@@ -30,53 +31,7 @@ const Games = () => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const cloaks = [
-    {
-      id: "classroom",
-      name: "Home - Classroom",
-      favicon: "https://ssl.gstatic.com/classroom/favicon.png",
-    },
-    {
-      id: "docs",
-      name: "Google Docs",
-      favicon:
-        "https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico",
-    },
-    {
-      id: "canva",
-      name: "Home - Canva",
-      favicon:
-        "https://static.canva.com/domain-assets/canva/static/images/favicon-1.ico",
-    },
-    {
-      id: "google",
-      name: "Google",
-      favicon:
-        "https://www.gstatic.com/images/branding/searchlogo/ico/favicon.ico",
-    },
-  ];
-
-  const [cloak] = useState(() => {
-    const saved = getCookie("cloak");
-    return saved ? decodeURIComponent(saved) : "classroom";
-  });
-
-  useEffect(() => {
-    const activeCloak = cloaks.find((c) => c.id === cloak);
-    if (!activeCloak) return;
-
-    // Set tab title
-    document.title = activeCloak.name;
-
-    // Set favicon
-    let link = document.querySelector("link[rel='icon']");
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "icon";
-      document.head.appendChild(link);
-    }
-    link.href = activeCloak.favicon;
-  }, [cloak]);
+  useCloak();
 
 
 

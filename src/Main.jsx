@@ -12,6 +12,8 @@ const Error = lazy(() => import("./pages/404.jsx"));
 const Chat = lazy(() => import("./pages/Chat.jsx"));
 import TourGate from "./components/Onboarding.jsx";
 import PanicKey from "./components/PanicKey.jsx";
+import BlankLauncher from "./components/BlankLauncher.jsx";
+import DiscordPopup from "./components/DiscordPopup.jsx";
 import { applyPrefs } from "./utils/prefs";
 import { warmProxy } from "./utils/proxy";
 
@@ -34,6 +36,8 @@ root.render(
   <BrowserRouter>
     <TourGate />
     <PanicKey />
+    <BlankLauncher />
+    <DiscordPopup />
     <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
     <Routes>
       <Route path="/" element={<App />} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PROXY_BASE } from "../utils/proxy";
+import { browserUrl } from "../utils/proxy";
 
 const getValidUrl = (input) => {
   const text = (input || "").trim();
@@ -17,14 +17,14 @@ const getValidUrl = (input) => {
       // https links go without the protocol, plain http keeps it
       const clean =
         parsed.protocol === "http:" ? url : url.replace(/^https:\/\//i, "");
-      return `${PROXY_BASE}${clean}`;
+      return browserUrl(clean);
     } catch {
       return null;
     }
   }
 
   // Anything else is a search
-  return `${PROXY_BASE}duckduckgo.com/?q=${encodeURIComponent(text)}`;
+  return browserUrl(`duckduckgo.com/?q=${encodeURIComponent(text)}`);
 };
 
 const SearchBar = ({ setIframeSrc }) => {

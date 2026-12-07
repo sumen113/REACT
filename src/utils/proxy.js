@@ -13,9 +13,28 @@ export const proxyUrl = (target, attempt = 0) =>
     ? `${PROXY_ORIGIN}/?r=${attempt}#${target}`
     : `${PROXY_BASE}${target}`;
 
+// The home search opens the proxy as a small browser (tabs, address bar,
+// back, forward, reload, full screen) in the site's colours.
+export const browserUrl = (target) => {
+  const root = typeof document !== "undefined" ? document.documentElement : null;
+  const theme =
+    (typeof document !== "undefined" &&
+      document.cookie
+        .split("; ")
+        .find((r) => r.startsWith("theme="))
+        ?.split("=")[1]) ||
+    root?.dataset.theme ||
+    "green";
+  const motion = root?.dataset.motion === "off" ? "off" : "on";
+  return `${PROXY_ORIGIN}/?ui=browser&theme=${encodeURIComponent(
+    decodeURIComponent(theme)
+  )}&motion=${motion}#${target}`;
+};
+
 // The proxy page posts { source: "sumen-proxy", status } to its parent:
 // "booting" (page is up), "warm" (ready, no game opened), "loaded" (the game
-// page has loaded) or "error" (it could not start).
+// page has loaded), "ui" (the browser view is drawn), "close" (the home button
+// in the browser view was pressed) or "error" (it could not start).
 export const isProxyMessage = (e) =>
   e.origin === PROXY_ORIGIN && e.data && e.data.source === "sumen-proxy";
 

@@ -50,4 +50,64 @@ export const CLOAKS = [
     favicon:
       "https://www.gstatic.com/images/branding/searchlogo/ico/favicon.ico",
   },
+  {
+    id: "daymap",
+    name: "DayMap",
+    favicon: "https://www.google.com/s2/favicons?domain=daymap.net&sz=64",
+  },
+  {
+    id: "compass",
+    name: "Compass",
+    favicon: "https://www.google.com/s2/favicons?domain=compass.education&sz=64",
+  },
+  {
+    id: "sentral",
+    name: "Sentral",
+    favicon: "https://www.google.com/s2/favicons?domain=sentral.com.au&sz=64",
+  },
+  {
+    id: "drive",
+    name: "My Drive - Google Drive",
+    favicon: "https://www.google.com/s2/favicons?domain=drive.google.com&sz=64",
+  },
+  {
+    id: "slides",
+    name: "Google Slides",
+    favicon: "https://www.google.com/s2/favicons?domain=slides.google.com&sz=64",
+  },
+  {
+    id: "sheets",
+    name: "Google Sheets",
+    favicon: "https://www.google.com/s2/favicons?domain=sheets.google.com&sz=64",
+  },
+  {
+    id: "canvas",
+    name: "Dashboard",
+    favicon: "https://www.google.com/s2/favicons?domain=instructure.com&sz=64",
+  },
+  {
+    id: "schoology",
+    name: "Home | Schoology",
+    favicon: "https://www.google.com/s2/favicons?domain=schoology.com&sz=64",
+  },
+  {
+    id: "teams",
+    name: "Microsoft Teams",
+    favicon: "https://www.google.com/s2/favicons?domain=teams.microsoft.com&sz=64",
+  },
+  {
+    id: "outlook",
+    name: "Outlook",
+    favicon: "https://www.google.com/s2/favicons?domain=outlook.office.com&sz=64",
+  },
+  {
+    id: "khan",
+    name: "Khan Academy",
+    favicon: "https://www.google.com/s2/favicons?domain=khanacademy.org&sz=64",
+  },
+  {
+    id: "wikipedia",
+    name: "Wikipedia",
+    favicon: "https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64",
+  },
 ];
