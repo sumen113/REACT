@@ -15,6 +15,8 @@ import DecryptedText from "../components/DecryptedText";
 import Particles from "../components/Particles";
 
 import useGlobalDailyCounter from "../components/UseGlobalDailyCounter";
+import { useCloak } from "../utils/cloak";
+import { isProxyMessage, PROXY_IFRAME_ALLOW } from "../utils/proxy";
 
 gsap.registerPlugin(Flip);
 
@@ -22,7 +24,6 @@ const App = () => {
   const [iframeSrc, setIframeSrc] = useState(null);
   const [iframeLoading, setIframeLoading] = useState(false);
   const iframeTimeoutRef = useRef(null);
-  const iframeStartTimeRef = useRef(0);
 
   const [sactive, satActive] = useState(false);
   const chatRef = useRef(null);
@@ -123,73 +124,42 @@ const App = () => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const cloaks = [
-    {
-      id: "classroom",
-      name: "Home - Classroom",
-      favicon: "https://ssl.gstatic.com/classroom/favicon.png",
-    },
-    {
-      id: "docs",
-      name: "Google Docs",
-      favicon:
-        "https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico",
-    },
-    {
-      id: "canva",
-      name: "Home - Canva",
-      favicon:
-        "https://static.canva.com/domain-assets/canva/static/images/favicon-1.ico",
-    },
-    {
-      id: "google",
-      name: "Google",
-      favicon:
-        "https://www.gstatic.com/images/branding/searchlogo/ico/favicon.ico",
-    },
-  ];
+  useCloak();
 
-  const [cloak] = useState(() => {
-    const saved = getCookie("cloak");
-    return saved ? decodeURIComponent(saved) : "classroom";
-  });
-
-  useEffect(() => {
-    const activeCloak = cloaks.find((c) => c.id === cloak);
-    if (!activeCloak) return;
-
-    // Set tab title
-    document.title = activeCloak.name;
-
-    // Set favicon
-    let link = document.querySelector("link[rel='icon']");
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "icon";
-      document.head.appendChild(link);
-    }
-    link.href = activeCloak.favicon;
-  }, [cloak]);
-
+  // the proxy browser tells us when it is up, so the loader goes away then
+  // (never waits more than 8 s, and never flashes away in under 0.9 s)
   useEffect(() => {
     if (!iframeSrc) return;
 
-    iframeStartTimeRef.current = Date.now();
+    const started = Date.now();
+    let done = false;
     setIframeLoading(true);
 
-    iframeTimeoutRef.current = setTimeout(() => {
-      setIframeLoading(false);
-      iframeTimeoutRef.current = null;
-    }, 8000);
+    const finish = () => {
+      if (done) return;
+      done = true;
+      iframeTimeoutRef.current = setTimeout(
+        () => setIframeLoading(false),
+        Math.max(900 - (Date.now() - started), 0)
+      );
+    };
+    const onMessage = (e) => {
+      if (!isProxyMessage(e)) return;
+      const status = e.data.status;
+      if (status === "ui" || status === "loaded" || status === "error") finish();
+      else if (status === "close") setIframeSrc(null);
+    };
+    window.addEventListener("message", onMessage);
+    const cap = setTimeout(finish, 8000);
 
     return () => {
-      if (iframeTimeoutRef.current) {
-        clearTimeout(iframeTimeoutRef.current);
-        iframeTimeoutRef.current = null;
-      }
+      done = true;
+      clearTimeout(cap);
+      if (iframeTimeoutRef.current) clearTimeout(iframeTimeoutRef.current);
+      iframeTimeoutRef.current = null;
+      window.removeEventListener("message", onMessage);
     };
   }, [iframeSrc]);
-
 
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -406,14 +376,8 @@ const App = () => {
               inset: 0,
               zIndex: 900,
             }}
-            onLoad={() => {
-              const elapsed = Date.now() - iframeStartTimeRef.current;
-              const remaining = Math.max(8000 - elapsed, 0);
-
-              setTimeout(() => {
-                setIframeLoading(false);
-              }, remaining);
-            }}
+            allow={PROXY_IFRAME_ALLOW}
+            allowFullScreen
             title="Proxy View"
           />
         </>

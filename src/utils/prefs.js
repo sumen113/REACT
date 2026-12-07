@@ -26,6 +26,7 @@ export const DEFAULT_PREFS = {
   panicOn: false,
   panicKey: "`",
   panicUrl: "https://classroom.google.com",
+  blank: false, // open in an about:blank tab on the first click of a visit
 };
 
 export const getPrefs = () => {

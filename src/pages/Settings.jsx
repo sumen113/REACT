@@ -1,3 +1,4 @@
+import { openInBlank } from "../utils/blank";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Particles from "../components/Particles";
 import LoadingScreen from "../components/Loading";
@@ -161,18 +162,7 @@ const Settings = () => {
   }, [capturing]);
 
   const openBlank = () => {
-    const w = window.open("about:blank", "_blank");
-    if (!w) {
-      showToast("popup got blocked, allow popups for this site");
-      return;
-    }
-    const active = CLOAKS.find((c) => c.id === cloak);
-    w.document.title = active ? active.name : "Home";
-    w.document.body.style.cssText = "margin:0;height:100vh;overflow:hidden;background:#1b1b1b";
-    const frame = w.document.createElement("iframe");
-    frame.src = window.location.origin + "/";
-    frame.style.cssText = "border:0;width:100%;height:100%";
-    w.document.body.appendChild(frame);
+    if (!openInBlank()) showToast("popup got blocked, allow popups for this site");
   };
 
   const clearRecent = () => {
@@ -400,6 +390,16 @@ const Settings = () => {
                 <button type="button" className="btn small ghost" onClick={openBlank}>
                   <i className="fa-solid fa-arrow-up-right-from-square"></i> Open
                 </button>
+              </Row>
+              <Row
+                title="always open in about:blank"
+                hint="on your first click of a visit it opens a blank tab and sends this one to the jump to site"
+              >
+                <Switch
+                  on={prefs.blank}
+                  label="Always open in about:blank"
+                  onChange={(v) => setPref({ blank: v })}
+                />
               </Row>
             </section>
 
