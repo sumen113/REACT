@@ -389,6 +389,121 @@ html[data-motion="off"] *::after {
   padding: 1.5rem 0 2.5rem;
 }
 
+/* Discord card and updates under the hero */
+.home-more {
+  flex: none;
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  /* room so the chat button never sits on top of the last line */
+  padding-bottom: 4.2rem;
+  text-align: left;
+}
+
+.more-card {
+  border-radius: 24px;
+  padding: 1.2rem 1.4rem;
+}
+
+.more-card h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.more-card h2 i {
+  color: var(--text);
+}
+
+.more-discord {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.more-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--on-accent);
+  font-size: 1.5rem;
+}
+
+.more-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.more-text p {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.more-join {
+  flex: none;
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.more-join:hover {
+  filter: brightness(1.1);
+}
+
+.more-join:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.more-new ul {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.more-new li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.more-new li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+@media (max-width: 860px) {
+  .home-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .home-hero {
   display: flex;
   flex-direction: column;

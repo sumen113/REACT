@@ -5,6 +5,8 @@ import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
+import { UPDATES } from "../data/updates";
+import { DISCORD_URL } from "../components/DiscordPopup";
 import { getRecent, addRecent, recentHref } from "../utils/recent";
 import { TOUR_EVENT } from "../components/Onboarding";
 import SearchBar from "../components/Searchbar";
@@ -185,7 +187,8 @@ const App = () => {
       tl.from(".home .chip", { y: 22, autoAlpha: 0, duration: 0.55 }, 0.5)
         .from(".home-search", { y: 26, autoAlpha: 0, scale: 0.96, duration: 0.65 }, 0.6)
         .from(".home-recent h2, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 0.8)
-        .from(".star-row > *", { scale: 0.6, autoAlpha: 0, stagger: 0.06, duration: 0.45, ease: "back.out(1.6)" }, 0.95);
+        .from(".star-row > *", { scale: 0.6, autoAlpha: 0, stagger: 0.06, duration: 0.45, ease: "back.out(1.6)" }, 0.95)
+        .from(".home-more", { y: 18, autoAlpha: 0, duration: 0.7 }, 1.1);
     },
     { scope: homeRef, dependencies: [loading], revertOnUpdate: true }
   );
@@ -275,6 +278,31 @@ const App = () => {
           </div>
         </section>
         </div>
+
+        <section className="home-more" aria-label="Discord and updates">
+          <div className="more-card glass more-discord">
+            <div className="more-icon">
+              <i className="fa-brands fa-discord"></i>
+            </div>
+            <div className="more-text">
+              <h2>join the discord</h2>
+              <p>view all the unblocked links, give suggestions and see updates first</p>
+            </div>
+            <a className="more-join" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              join
+            </a>
+          </div>
+          <div className="more-card glass more-new">
+            <h2>
+              <i className="fa-solid fa-sparkles"></i> whats new
+            </h2>
+            <ul>
+              {UPDATES.map((u) => (
+                <li key={u}>{u}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
 
       <div
