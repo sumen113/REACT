@@ -14,6 +14,7 @@ import TourGate from "./components/Onboarding.jsx";
 import PanicKey from "./components/PanicKey.jsx";
 import BlankLauncher from "./components/BlankLauncher.jsx";
 import DiscordPopup from "./components/DiscordPopup.jsx";
+import Presence from "./components/Presence.jsx";
 import { applyPrefs } from "./utils/prefs";
 import { warmProxy } from "./utils/proxy";
 
@@ -38,6 +39,7 @@ root.render(
     <PanicKey />
     <BlankLauncher />
     <DiscordPopup />
+    <Presence />
     <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
     <Routes>
       <Route path="/" element={<App />} />

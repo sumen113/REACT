@@ -149,6 +149,12 @@
   text-align: left;
 }
 
+/* these are the real tab titles, so they keep their capitals */
+.cloak-row,
+.cloak-name {
+  text-transform: none;
+}
+
 /* ===== loading animation ===== */
 .spinner-grid {
   display: grid;
@@ -287,6 +293,14 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--dark);
+}
+
+/* five options don't fit in a pill on a phone, so they wrap into rows */
+.seg.wrap {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-radius: 20px;
+  gap: 0.15rem;
 }
 
 .seg button {
