@@ -42,7 +42,7 @@ export const CLOAKS = [
     id: "canva",
     name: "Home - Canva",
     favicon:
-      "https://gihs.daymap.net/daymap/favicon.ico",
+      "https://static.canva.com/domain-assets/canva/static/images/favicon-1.ico",
   },
   {
     id: "google",
@@ -53,7 +53,7 @@ export const CLOAKS = [
   {
     id: "daymap",
     name: "DayMap",
-    favicon: "https://www.google.com/s2/favicons?domain=daymap.net&sz=64",
+    favicon: ".../public/appicons/daymap.ico",
   },
   {
     id: "compass",
