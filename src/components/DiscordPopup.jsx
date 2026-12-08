@@ -108,10 +108,9 @@ export default function DiscordPopup() {
         <div className="dc-icon">
           <i className="fa-brands fa-discord"></i>
         </div>
-        <h2 id="dc-title">come hang in the discord</h2>
+        <h2 id="dc-title">plz join the discord</h2>
         <p>
-          new games, updates and sneak peeks show up there first. you can also
-          tell me what to add next.
+          you can view all the unblocked links, give suggestions and view updates
         </p>
         <div className="dc-actions">
           <a
