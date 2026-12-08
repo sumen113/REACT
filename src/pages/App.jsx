@@ -1,12 +1,13 @@
-import { useRef, useState, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
+import { UPDATES } from "../data/updates";
+import { DISCORD_URL } from "../components/DiscordPopup";
 import { getRecent, addRecent, recentHref } from "../utils/recent";
-import { GAMES } from "../data/games";
 import { TOUR_EVENT } from "../components/Onboarding";
 import SearchBar from "../components/Searchbar";
 import CountUp from "../components/Counter";
@@ -187,46 +188,12 @@ const App = () => {
         .from(".home-search", { y: 26, autoAlpha: 0, scale: 0.96, duration: 0.65 }, 0.6)
         .from(".home-recent h2, .link-btn", { y: 22, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, 0.8)
         .from(".star-row > *", { scale: 0.6, autoAlpha: 0, stagger: 0.06, duration: 0.45, ease: "back.out(1.6)" }, 0.95)
-        .from(".home-marquee", { y: 36, autoAlpha: 0, duration: 0.6 }, 1.1);
+        .from(".home-more", { y: 18, autoAlpha: 0, duration: 0.7 }, 1.1);
     },
     { scope: homeRef, dependencies: [loading], revertOnUpdate: true }
   );
 
   const [recent] = useState(getRecent);
-
-  // A shuffled strip of covers along the bottom of the page.
-  const picks = useMemo(() => {
-    const pool = GAMES.filter((g) => !g.pinned && g.image && g.link);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, 18);
-  }, []);
-
-  // The strip drifts left forever; hovering it slows it right down.
-  useGSAP(
-    () => {
-      if (!motionOk()) return;
-      const drift = gsap.to(".marquee-track", {
-        xPercent: -50,
-        duration: picks.length * 3.4,
-        ease: "none",
-        repeat: -1,
-      });
-      const view = homeRef.current?.querySelector(".marquee-view");
-      if (!view) return;
-      const slow = () => gsap.to(drift, { timeScale: 0.12, duration: 0.5, overwrite: true });
-      const fast = () => gsap.to(drift, { timeScale: 1, duration: 0.5, overwrite: true });
-      view.addEventListener("mouseenter", slow);
-      view.addEventListener("mouseleave", fast);
-      return () => {
-        view.removeEventListener("mouseenter", slow);
-        view.removeEventListener("mouseleave", fast);
-      };
-    },
-    { scope: homeRef, dependencies: [picks] }
-  );
 
   return (
     <div className="View">
@@ -312,32 +279,28 @@ const App = () => {
         </section>
         </div>
 
-        <section className="home-marquee" aria-label="Games to try">
-          <div className="marquee-head">
-            <h2>
-              <i className="fa-solid fa-gamepad-modern"></i> Games to try
-            </h2>
-            <Link to="/games" className="link-btn">
-              See all games <i className="fa-solid fa-arrow-right"></i>
-            </Link>
-          </div>
-          <div className="marquee-view">
-            <div className="marquee-track">
-              {[...picks, ...picks].map((g, i) => (
-                <a
-                  key={`${g.name}-${i}`}
-                  href={recentHref(g)}
-                  target={g.newTab ? "_blank" : undefined}
-                  rel={g.newTab ? "noopener noreferrer" : undefined}
-                  title={g.name}
-                  tabIndex={i >= picks.length ? -1 : undefined}
-                  aria-hidden={i >= picks.length ? true : undefined}
-                  onClick={() => addRecent(g)}
-                >
-                  <img src={g.image} alt={g.name} loading="lazy" />
-                </a>
-              ))}
+        <section className="home-more" aria-label="Discord and updates">
+          <div className="more-card glass more-discord">
+            <div className="more-icon">
+              <i className="fa-brands fa-discord"></i>
             </div>
+            <div className="more-text">
+              <h2>join the discord</h2>
+              <p>view all the unblocked links, give suggestions and see updates first</p>
+            </div>
+            <a className="more-join" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              join
+            </a>
+          </div>
+          <div className="more-card glass more-new">
+            <h2>
+              <i className="fa-solid fa-sparkles"></i> whats new
+            </h2>
+            <ul>
+              {UPDATES.map((u) => (
+                <li key={u}>{u}</li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>
