@@ -29,7 +29,7 @@ const Select = ({ select, onStarClick }) => {
             }}
           >
             <div className="image-game">
-              <img src={game.image} alt={game.name} />
+              <img src={game.image} alt={game.name} loading="lazy" decoding="async" />
             </div>
 
             <span className="game-name">{game.name}</span>

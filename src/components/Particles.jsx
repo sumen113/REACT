@@ -3,7 +3,8 @@ import { Renderer, Camera, Geometry, Program, Mesh } from "ogl";
 
 import "../Index.css";
 import { usePrefs } from "../utils/prefs";
-import Background, { BACKGROUNDS } from "./Backgrounds";
+import Background from "./Backgrounds";
+import { CUSTOM_BACKGROUNDS } from "../utils/backgrounds";
 
 const getCSSVariable = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -36,6 +37,10 @@ const vertex = /* glsl */ `
   uniform float uSpread;
   uniform float uBaseSize;
   uniform float uSizeRandomness;
+  uniform vec2 uMouse;   // cursor in screen space (-1..1)
+  uniform float uAspect;
+  uniform float uPush;   // 0 when the cursor is away, 1 when it is on the page
+  uniform float uBurst;  // jumps to 1 on a click and fades out
   
   varying vec4 vRandom;
   varying vec3 vColor;
@@ -62,6 +67,21 @@ const vertex = /* glsl */ `
     }
 
     gl_Position = projectionMatrix * mvPos;
+
+    // dots near the cursor get pushed away from it (a click pushes harder and
+    // wider), and swell a little
+    vec2 ndc = gl_Position.xy / gl_Position.w;
+    vec2 d = ndc - uMouse;
+    d.x *= uAspect;
+    float dist = length(d);
+    float reach = 0.32 + uBurst * 0.5;
+    if (dist < reach && dist > 0.0001) {
+      float k = 1.0 - dist / reach;
+      vec2 dir = d / dist;
+      dir.x /= uAspect;
+      gl_Position.xy += dir * k * k * (0.22 + uBurst * 0.45) * gl_Position.w * uPush;
+      gl_PointSize *= 1.0 + k * 0.9 * uPush;
+    }
   }
 `;
 
@@ -104,7 +124,7 @@ const ParticlesCanvas = ({
   className,
 }) => {
   const containerRef = useRef(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0, push: 0, on: false, burst: 0 });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -127,16 +147,23 @@ const ParticlesCanvas = ({
     window.addEventListener("resize", resize, false);
     resize();
 
-    const handleMouseMove = (e) => {
-      const rect = container.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 1 - 1;
-      const y = -(((e.clientY - rect.top) / rect.height) * 1 - 1);
-      mouseRef.current = { x, y };
+    // Listen on the window: the page content sits on top of this canvas, so
+    // the canvas itself never receives the mouse.
+    const p = pointer.current;
+    const handleMove = (e) => {
+      p.x = (e.clientX / window.innerWidth) * 2 - 1;
+      p.y = -((e.clientY / window.innerHeight) * 2 - 1);
+      p.on = true;
     };
-
-    if (moveParticlesOnHover) {
-      container.addEventListener("mousemove", handleMouseMove);
-    }
+    const handleLeave = () => {
+      p.on = false;
+    };
+    const handleDown = () => {
+      p.burst = 1;
+    };
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    window.addEventListener("pointerdown", handleDown, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
 
     const count = particleCount;
     const positions = new Float32Array(count * 3);
@@ -182,6 +209,10 @@ const ParticlesCanvas = ({
         uBaseSize: { value: particleBaseSize },
         uSizeRandomness: { value: sizeRandomness },
         uAlphaParticles: { value: alphaParticles ? 1 : 0 },
+        uMouse: { value: [0, 0] },
+        uAspect: { value: 1 },
+        uPush: { value: 0 },
+        uBurst: { value: 0 },
       },
       transparent: true,
       depthTest: false,
@@ -201,9 +232,22 @@ const ParticlesCanvas = ({
 
       program.uniforms.uTime.value = elapsed * 0.001;
 
-      if (moveParticlesOnHover) {
-        particles.position.x = -mouseRef.current.x * particleHoverFactor;
-        particles.position.y = -mouseRef.current.y * particleHoverFactor;
+      // follow the cursor smoothly, fade the push in and out, let a click wear off
+      const still = document.documentElement.dataset.motion === "off";
+      const ease = Math.min(delta / 90, 1);
+      p.sx += (p.x - p.sx) * ease;
+      p.sy += (p.y - p.sy) * ease;
+      p.push += ((p.on && !still ? 1 : 0) - p.push) * Math.min(delta / 140, 1);
+      p.burst = Math.max(0, p.burst - delta / 700);
+      program.uniforms.uMouse.value = [p.x, p.y];
+      program.uniforms.uAspect.value = gl.canvas.width / gl.canvas.height;
+      program.uniforms.uPush.value = p.push;
+      program.uniforms.uBurst.value = p.burst;
+
+      // a gentle parallax on top of that
+      if (moveParticlesOnHover && !still) {
+        particles.position.x = -p.sx * 0.35 * particleHoverFactor;
+        particles.position.y = -p.sy * 0.35 * particleHoverFactor;
       } else {
         particles.position.x = 0;
         particles.position.y = 0;
@@ -222,9 +266,9 @@ const ParticlesCanvas = ({
 
     return () => {
       window.removeEventListener("resize", resize);
-      if (moveParticlesOnHover) {
-        container.removeEventListener("mousemove", handleMouseMove);
-      }
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerdown", handleDown);
+      document.removeEventListener("mouseleave", handleLeave);
       cancelAnimationFrame(animationFrameId);
       if (container.contains(gl.canvas)) {
         container.removeChild(gl.canvas);
@@ -254,7 +298,7 @@ const Particles = (props) => {
   const { particles, bgStyle } = usePrefs();
   if (!particles) return null;
   // the floating dots are the default; the rest are drawn in Backgrounds.jsx
-  if (BACKGROUNDS[bgStyle]) return <Background kind={bgStyle} />;
+  if (CUSTOM_BACKGROUNDS.includes(bgStyle)) return <Background kind={bgStyle} />;
   return <ParticlesCanvas {...props} />;
 };
 
