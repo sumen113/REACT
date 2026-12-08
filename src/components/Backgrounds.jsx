@@ -197,7 +197,7 @@ const stars = () => {
   };
 };
 
-export const BACKGROUNDS = { network, grid, ripples, stars };
+const BACKGROUNDS = { network, grid, ripples, stars };
 
 export default function Background({ kind }) {
   const canvasRef = useRef(null);
