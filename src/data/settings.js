@@ -53,7 +53,7 @@ export const CLOAKS = [
   {
     id: "daymap",
     name: "DayMap",
-    favicon: ".../public/appicons/daymap.ico",
+    favicon: "/appicons/daymap.ico",
   },
   {
     id: "compass",
