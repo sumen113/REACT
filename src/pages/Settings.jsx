@@ -30,6 +30,14 @@ const TILE_SIZES = [
 
 const keyName = (k) => (k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k);
 
+const BG_STYLES = [
+  { id: "dots", label: "dots" },
+  { id: "network", label: "network" },
+  { id: "grid", label: "grid" },
+  { id: "ripples", label: "ripples" },
+  { id: "stars", label: "stars" },
+];
+
 const Row = ({ title, hint, children }) => (
   <div className="set-row">
     <div className="set-row-text">
@@ -268,13 +276,31 @@ const Settings = () => {
               <h2>
                 <i className="fa-solid fa-sliders"></i> Display
               </h2>
-              <Row title="floating dots" hint="the dots floating behind every page">
+              <Row title="moving background" hint="the interactive background behind every page">
                 <Switch
                   on={prefs.particles}
-                  label="floating dots"
+                  label="moving background"
                   onChange={(v) => setPref({ particles: v })}
                 />
               </Row>
+              {prefs.particles && (
+                <Row title="background style" hint="move your mouse around, most of them react to it">
+                  <div className="seg wrap" role="radiogroup" aria-label="background style">
+                    {BG_STYLES.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={prefs.bgStyle === b.id}
+                        className={prefs.bgStyle === b.id ? "on" : ""}
+                        onClick={() => setPref({ bgStyle: b.id })}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                </Row>
+              )}
               <Row title="Animations" hint="stuff moving when pages open and when you hover">
                 <Switch
                   on={prefs.motion}

@@ -3,6 +3,7 @@ import { Renderer, Camera, Geometry, Program, Mesh } from "ogl";
 
 import "../Index.css";
 import { usePrefs } from "../utils/prefs";
+import Background, { BACKGROUNDS } from "./Backgrounds";
 
 const getCSSVariable = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -250,8 +251,11 @@ const ParticlesCanvas = ({
 
 // Settings can switch the background off for the whole site.
 const Particles = (props) => {
-  const { particles } = usePrefs();
-  return particles ? <ParticlesCanvas {...props} /> : null;
+  const { particles, bgStyle } = usePrefs();
+  if (!particles) return null;
+  // the floating dots are the default; the rest are drawn in Backgrounds.jsx
+  if (BACKGROUNDS[bgStyle]) return <Background kind={bgStyle} />;
+  return <ParticlesCanvas {...props} />;
 };
 
 export default Particles;

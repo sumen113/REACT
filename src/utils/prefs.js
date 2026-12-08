@@ -21,6 +21,7 @@ export const PREF_EVENT = "sumensite:prefs";
 
 export const DEFAULT_PREFS = {
   particles: true,
+  bgStyle: "dots", // dots | network | grid | ripples | stars
   motion: true,
   tiles: "medium",
   panicOn: false,

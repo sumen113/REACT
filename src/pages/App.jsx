@@ -5,6 +5,7 @@ import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import { motionOk } from "../utils/motion";
 import Navbar from "../components/Navbar";
+import { useActiveCount } from "../components/presence";
 import { UPDATES } from "../data/updates";
 import { DISCORD_URL } from "../components/DiscordPopup";
 import { getRecent, addRecent, recentHref } from "../utils/recent";
@@ -103,6 +104,7 @@ const App = () => {
   }, [chatFull, flipChat]);
 
   const viewsToday = useGlobalDailyCounter();
+  const active = useActiveCount();
 
   const getCookie = (name) => {
     return document.cookie
@@ -224,20 +226,28 @@ const App = () => {
           />
         </h1>
 
-        <span className="chip glass">
-          <i className="fa-solid fa-eye"></i>
-          <span>
-            <CountUp
-              from={0}
-              to={viewsToday}
-              separator=","
-              direction="up"
-              duration={1.2}
-              delay={1}
-            />{" "}
-            visits today
+        <div className="chip-row">
+          <span className="chip glass">
+            <i className="fa-solid fa-eye"></i>
+            <span>
+              <CountUp
+                from={0}
+                to={viewsToday}
+                separator=","
+                direction="up"
+                duration={1.2}
+                delay={1}
+              />{" "}
+              visits today
+            </span>
           </span>
-        </span>
+          {active !== null && (
+            <span className="chip glass" title="people on the site right now">
+              <i className="live-dot" aria-hidden="true"></i>
+              <span>{active} active now</span>
+            </span>
+          )}
+        </div>
 
         <SearchBar setIframeSrc={setIframeSrc} />
 

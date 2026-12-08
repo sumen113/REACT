@@ -389,23 +389,24 @@ html[data-motion="off"] *::after {
   padding: 1.5rem 0 2.5rem;
 }
 
-/* Discord card and updates under the hero */
+/* Discord card and updates under the hero. Same two columns and gap as the
+   hero above, so the cards line up with it. */
 .home-more {
   flex: none;
   width: 100%;
   max-width: var(--page-w);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 6rem);
   /* room so the chat button never sits on top of the last line */
-  padding-bottom: 4.2rem;
+  padding-bottom: 4.6rem;
   text-align: left;
 }
 
 .more-card {
   border-radius: 24px;
-  padding: 1.2rem 1.4rem;
+  padding: 1.5rem 1.6rem;
 }
 
 .more-card h2 {
@@ -413,7 +414,7 @@ html[data-motion="off"] *::after {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
@@ -422,39 +423,33 @@ html[data-motion="off"] *::after {
 }
 
 .more-discord {
-  align-self: start;
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
 }
 
 .more-icon {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   background: var(--text);
   color: var(--on-accent);
-  font-size: 1.5rem;
-}
-
-.more-text {
-  flex: 1;
-  min-width: 0;
+  font-size: 1.45rem;
 }
 
 .more-text p {
-  margin: 0.25rem 0 0;
-  font-size: 0.95rem;
-  line-height: 1.4;
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
   opacity: 0.85;
 }
 
 .more-join {
-  flex: none;
-  padding: 0.6rem 1.3rem;
+  padding: 0.6rem 1.5rem;
   border-radius: 999px;
   background: var(--text);
   color: var(--on-accent);
@@ -472,17 +467,17 @@ html[data-motion="off"] *::after {
 }
 
 .more-new ul {
-  margin: 0.7rem 0 0;
+  margin: 0.9rem 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .more-new li {
   position: relative;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
+  padding-left: 1.2rem;
+  font-size: 1rem;
   line-height: 1.4;
   opacity: 0.9;
 }
@@ -491,16 +486,18 @@ html[data-motion="off"] *::after {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.55em;
+  top: 0.5em;
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
   background: var(--text);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .home-more {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+    max-width: 40rem;
   }
 }
 
@@ -520,8 +517,37 @@ html[data-motion="off"] *::after {
   color: var(--text);
 }
 
-.home .chip {
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin-top: 1.4rem;
+}
+
+.live-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 0 var(--text);
+  animation: live-pulse 2s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.5rem transparent;
+  }
+}
+
+html[data-motion="off"] .live-dot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
 }
 
 .home-search {
@@ -859,6 +885,21 @@ html[data-motion="off"] *::after {
 
 .chatb.flipping {
   transition: none !important;
+  overflow: hidden;
+}
+
+/* The icon and label stay hidden while the box is growing or shrinking, so
+   they don't slide around inside it. They fade in once it has settled. */
+.chati,
+.chat-label {
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.chatb.flipping .chati,
+.chatb.flipping .chat-label {
+  opacity: 0;
+  transition: none;
 }
 
 .chatb.active {
@@ -1139,6 +1180,9 @@ html[data-motion="off"] *::after {
   .home-hero {
     align-items: center;
     text-align: center;
+  }
+  .chip-row {
+    justify-content: center;
   }
   .home-recent {
     text-align: center;
