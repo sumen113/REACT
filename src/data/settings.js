@@ -36,13 +36,13 @@ export const CLOAKS = [
     id: "docs",
     name: "Google Docs",
     favicon:
-      "https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico",
+      "https://ssl.gstatic.com/docs/documents/images/docs-favicon-2026-v2.ico",
   },
   {
     id: "canva",
     name: "Home - Canva",
     favicon:
-      "https://static.canva.com/domain-assets/canva/static/images/favicon-1.ico",
+      "https://gihs.daymap.net/daymap/favicon.ico",
   },
   {
     id: "google",
@@ -68,17 +68,17 @@ export const CLOAKS = [
   {
     id: "drive",
     name: "My Drive - Google Drive",
-    favicon: "https://www.google.com/s2/favicons?domain=drive.google.com&sz=64",
+    favicon: "https://ssl.gstatic.com/images/branding/productlogos/drive_2026/v2/ico/drive_2026_32dp.ico",
   },
   {
     id: "slides",
     name: "Google Slides",
-    favicon: "https://www.google.com/s2/favicons?domain=slides.google.com&sz=64",
+    favicon: "https://ssl.gstatic.com/docs/presentations/images/favicon-2026-v2.ico",
   },
   {
     id: "sheets",
     name: "Google Sheets",
-    favicon: "https://www.google.com/s2/favicons?domain=sheets.google.com&sz=64",
+    favicon: "https://ssl.gstatic.com/docs/spreadsheets/spreadsheets-2026-v3.ico",
   },
   {
     id: "canvas",
@@ -98,7 +98,7 @@ export const CLOAKS = [
   {
     id: "outlook",
     name: "Outlook",
-    favicon: "https://www.google.com/s2/favicons?domain=outlook.office.com&sz=64",
+    favicon: "https://outlook.cloud.microsoft/mail/favicon.ico",
   },
   {
     id: "khan",
